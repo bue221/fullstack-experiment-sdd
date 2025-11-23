@@ -24,8 +24,7 @@ import {
   Search as SearchIcon,
   Add as AddIcon,
 } from '@mui/icons-material';
-import { Loading } from '@/components/Loading';
-import { Error } from '@/components/Error';
+import { Loading, Error } from '@/components';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePrograms } from '../hooks/usePrograms';
 import { useProgramMutations } from '../hooks/useProgramMutations';

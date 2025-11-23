@@ -21,9 +21,7 @@ import {
   Search as SearchIcon,
   FilterList as FilterListIcon,
 } from '@mui/icons-material';
-import { ProtectedLayout } from '@/components/ProtectedLayout';
-import { Loading } from '@/components/Loading';
-import { Error } from '@/components/Error';
+import { ProtectedLayout, Loading, Error } from '@/components';
 import { programsApi, normalizeProgramsResponse } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';

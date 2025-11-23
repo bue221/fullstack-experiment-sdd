@@ -15,7 +15,7 @@ import {
   CircularProgress,
   Container,
 } from '@mui/material';
-import { Loading } from '@/components/Loading';
+import { Loading } from '@/components';
 import { useAuth } from '@/contexts/AuthContext';
 import { getErrorMessage } from '@/lib/api';
 import type { LoginFormData } from '../types';

@@ -19,9 +19,7 @@ import {
   Edit as EditIcon,
   People as PeopleIcon,
 } from '@mui/icons-material';
-import { ProtectedLayout } from '@/components/ProtectedLayout';
-import { Loading } from '@/components/Loading';
-import { Error } from '@/components/Error';
+import { ProtectedLayout, Loading, Error } from '@/components';
 import { programsApi } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';

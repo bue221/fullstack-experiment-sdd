@@ -16,7 +16,7 @@ import {
   CircularProgress,
 } from '@mui/material';
 import { ArrowBack as ArrowBackIcon } from '@mui/icons-material';
-import { Error } from '@/components/Error';
+import { Error } from '@/components';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProgramMutations } from '../hooks/useProgramMutations';
 import type { ProgramStatus, CreateProgramData, UpdateProgramData } from '../types';
