@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { authApi } from '@/lib/api/index';
+import { getCurrentUser, login as authLogin } from '@/features/auth/api/auth.service';
 import { User, UserWithProgram } from '@/types';
 
 interface AuthContextType {
@@ -30,14 +30,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         if (token) {
           try {
-            const userData = await authApi.getCurrentUser();
+            const userData = await getCurrentUser();
             const userWithoutPassword: UserWithProgram = {
               id: userData.id,
               email: userData.email,
               fullName: userData.fullName,
               role: userData.role,
-              programId: userData.programId,
-              program: userData.program,
+              enrollments: userData.enrollments || [],
+              programs: userData.enrollments?.map((e: any) => e.program).filter(Boolean) || [],
             };
             setUser(userWithoutPassword);
             localStorage.setItem('user', JSON.stringify(userWithoutPassword));
@@ -64,19 +64,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setError(null);
       setIsLoading(true);
 
-      const response = await authApi.login(email, password);
+      const response = await authLogin(email, password);
 
       localStorage.setItem('access_token', response.access_token);
 
       try {
-        const userData = await authApi.getCurrentUser();
+        const userData = await getCurrentUser();
         const userWithoutPassword: UserWithProgram = {
           id: userData.id,
           email: userData.email,
           fullName: userData.fullName,
           role: userData.role,
-          programId: userData.programId || null,
-          program: userData.program || null,
+          enrollments: userData.enrollments || [],
+          programs: userData.enrollments?.map((e: any) => e.program).filter(Boolean) || [],
         };
 
         localStorage.setItem('user', JSON.stringify(userWithoutPassword));
@@ -90,6 +90,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             email: payload.email,
             fullName: '',
             role: payload.role,
+            enrollments: [],
+            programs: [],
           };
           localStorage.setItem('user', JSON.stringify(userData));
           setUser(userData);

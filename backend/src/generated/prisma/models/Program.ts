@@ -245,7 +245,7 @@ export type ProgramWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Program"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Program"> | Date | string
   owner?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  users?: Prisma.UserListRelationFilter
+  enrollments?: Prisma.UserProgramListRelationFilter
 }
 
 export type ProgramOrderByWithRelationInput = {
@@ -258,7 +258,7 @@ export type ProgramOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   owner?: Prisma.UserOrderByWithRelationInput
-  users?: Prisma.UserOrderByRelationAggregateInput
+  enrollments?: Prisma.UserProgramOrderByRelationAggregateInput
 }
 
 export type ProgramWhereUniqueInput = Prisma.AtLeast<{
@@ -274,7 +274,7 @@ export type ProgramWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Program"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Program"> | Date | string
   owner?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  users?: Prisma.UserListRelationFilter
+  enrollments?: Prisma.UserProgramListRelationFilter
 }, "id">
 
 export type ProgramOrderByWithAggregationInput = {
@@ -315,7 +315,7 @@ export type ProgramCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutOwnedProgramsInput
-  users?: Prisma.UserCreateNestedManyWithoutProgramInput
+  enrollments?: Prisma.UserProgramCreateNestedManyWithoutProgramInput
 }
 
 export type ProgramUncheckedCreateInput = {
@@ -327,7 +327,7 @@ export type ProgramUncheckedCreateInput = {
   ownerId: number
   createdAt?: Date | string
   updatedAt?: Date | string
-  users?: Prisma.UserUncheckedCreateNestedManyWithoutProgramInput
+  enrollments?: Prisma.UserProgramUncheckedCreateNestedManyWithoutProgramInput
 }
 
 export type ProgramUpdateInput = {
@@ -338,7 +338,7 @@ export type ProgramUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProgramsNestedInput
-  users?: Prisma.UserUpdateManyWithoutProgramNestedInput
+  enrollments?: Prisma.UserProgramUpdateManyWithoutProgramNestedInput
 }
 
 export type ProgramUncheckedUpdateInput = {
@@ -350,7 +350,7 @@ export type ProgramUncheckedUpdateInput = {
   ownerId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  users?: Prisma.UserUncheckedUpdateManyWithoutProgramNestedInput
+  enrollments?: Prisma.UserProgramUncheckedUpdateManyWithoutProgramNestedInput
 }
 
 export type ProgramCreateManyInput = {
@@ -427,11 +427,6 @@ export type ProgramSumOrderByAggregateInput = {
   ownerId?: Prisma.SortOrder
 }
 
-export type ProgramNullableScalarRelationFilter = {
-  is?: Prisma.ProgramWhereInput | null
-  isNot?: Prisma.ProgramWhereInput | null
-}
-
 export type ProgramListRelationFilter = {
   every?: Prisma.ProgramWhereInput
   some?: Prisma.ProgramWhereInput
@@ -440,6 +435,11 @@ export type ProgramListRelationFilter = {
 
 export type ProgramOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type ProgramScalarRelationFilter = {
+  is?: Prisma.ProgramWhereInput
+  isNot?: Prisma.ProgramWhereInput
 }
 
 export type StringFieldUpdateOperationsInput = {
@@ -466,12 +466,6 @@ export type IntFieldUpdateOperationsInput = {
   divide?: number
 }
 
-export type ProgramCreateNestedOneWithoutUsersInput = {
-  create?: Prisma.XOR<Prisma.ProgramCreateWithoutUsersInput, Prisma.ProgramUncheckedCreateWithoutUsersInput>
-  connectOrCreate?: Prisma.ProgramCreateOrConnectWithoutUsersInput
-  connect?: Prisma.ProgramWhereUniqueInput
-}
-
 export type ProgramCreateNestedManyWithoutOwnerInput = {
   create?: Prisma.XOR<Prisma.ProgramCreateWithoutOwnerInput, Prisma.ProgramUncheckedCreateWithoutOwnerInput> | Prisma.ProgramCreateWithoutOwnerInput[] | Prisma.ProgramUncheckedCreateWithoutOwnerInput[]
   connectOrCreate?: Prisma.ProgramCreateOrConnectWithoutOwnerInput | Prisma.ProgramCreateOrConnectWithoutOwnerInput[]
@@ -484,16 +478,6 @@ export type ProgramUncheckedCreateNestedManyWithoutOwnerInput = {
   connectOrCreate?: Prisma.ProgramCreateOrConnectWithoutOwnerInput | Prisma.ProgramCreateOrConnectWithoutOwnerInput[]
   createMany?: Prisma.ProgramCreateManyOwnerInputEnvelope
   connect?: Prisma.ProgramWhereUniqueInput | Prisma.ProgramWhereUniqueInput[]
-}
-
-export type ProgramUpdateOneWithoutUsersNestedInput = {
-  create?: Prisma.XOR<Prisma.ProgramCreateWithoutUsersInput, Prisma.ProgramUncheckedCreateWithoutUsersInput>
-  connectOrCreate?: Prisma.ProgramCreateOrConnectWithoutUsersInput
-  upsert?: Prisma.ProgramUpsertWithoutUsersInput
-  disconnect?: Prisma.ProgramWhereInput | boolean
-  delete?: Prisma.ProgramWhereInput | boolean
-  connect?: Prisma.ProgramWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.ProgramUpdateToOneWithWhereWithoutUsersInput, Prisma.ProgramUpdateWithoutUsersInput>, Prisma.ProgramUncheckedUpdateWithoutUsersInput>
 }
 
 export type ProgramUpdateManyWithoutOwnerNestedInput = {
@@ -524,30 +508,18 @@ export type ProgramUncheckedUpdateManyWithoutOwnerNestedInput = {
   deleteMany?: Prisma.ProgramScalarWhereInput | Prisma.ProgramScalarWhereInput[]
 }
 
-export type ProgramCreateWithoutUsersInput = {
-  name: string
-  description?: string | null
-  startDate: Date | string
-  status: $Enums.ProgramStatus
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  owner: Prisma.UserCreateNestedOneWithoutOwnedProgramsInput
+export type ProgramCreateNestedOneWithoutEnrollmentsInput = {
+  create?: Prisma.XOR<Prisma.ProgramCreateWithoutEnrollmentsInput, Prisma.ProgramUncheckedCreateWithoutEnrollmentsInput>
+  connectOrCreate?: Prisma.ProgramCreateOrConnectWithoutEnrollmentsInput
+  connect?: Prisma.ProgramWhereUniqueInput
 }
 
-export type ProgramUncheckedCreateWithoutUsersInput = {
-  id?: number
-  name: string
-  description?: string | null
-  startDate: Date | string
-  status: $Enums.ProgramStatus
-  ownerId: number
-  createdAt?: Date | string
-  updatedAt?: Date | string
-}
-
-export type ProgramCreateOrConnectWithoutUsersInput = {
-  where: Prisma.ProgramWhereUniqueInput
-  create: Prisma.XOR<Prisma.ProgramCreateWithoutUsersInput, Prisma.ProgramUncheckedCreateWithoutUsersInput>
+export type ProgramUpdateOneRequiredWithoutEnrollmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProgramCreateWithoutEnrollmentsInput, Prisma.ProgramUncheckedCreateWithoutEnrollmentsInput>
+  connectOrCreate?: Prisma.ProgramCreateOrConnectWithoutEnrollmentsInput
+  upsert?: Prisma.ProgramUpsertWithoutEnrollmentsInput
+  connect?: Prisma.ProgramWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProgramUpdateToOneWithWhereWithoutEnrollmentsInput, Prisma.ProgramUpdateWithoutEnrollmentsInput>, Prisma.ProgramUncheckedUpdateWithoutEnrollmentsInput>
 }
 
 export type ProgramCreateWithoutOwnerInput = {
@@ -557,7 +529,7 @@ export type ProgramCreateWithoutOwnerInput = {
   status: $Enums.ProgramStatus
   createdAt?: Date | string
   updatedAt?: Date | string
-  users?: Prisma.UserCreateNestedManyWithoutProgramInput
+  enrollments?: Prisma.UserProgramCreateNestedManyWithoutProgramInput
 }
 
 export type ProgramUncheckedCreateWithoutOwnerInput = {
@@ -568,7 +540,7 @@ export type ProgramUncheckedCreateWithoutOwnerInput = {
   status: $Enums.ProgramStatus
   createdAt?: Date | string
   updatedAt?: Date | string
-  users?: Prisma.UserUncheckedCreateNestedManyWithoutProgramInput
+  enrollments?: Prisma.UserProgramUncheckedCreateNestedManyWithoutProgramInput
 }
 
 export type ProgramCreateOrConnectWithoutOwnerInput = {
@@ -579,38 +551,6 @@ export type ProgramCreateOrConnectWithoutOwnerInput = {
 export type ProgramCreateManyOwnerInputEnvelope = {
   data: Prisma.ProgramCreateManyOwnerInput | Prisma.ProgramCreateManyOwnerInput[]
   skipDuplicates?: boolean
-}
-
-export type ProgramUpsertWithoutUsersInput = {
-  update: Prisma.XOR<Prisma.ProgramUpdateWithoutUsersInput, Prisma.ProgramUncheckedUpdateWithoutUsersInput>
-  create: Prisma.XOR<Prisma.ProgramCreateWithoutUsersInput, Prisma.ProgramUncheckedCreateWithoutUsersInput>
-  where?: Prisma.ProgramWhereInput
-}
-
-export type ProgramUpdateToOneWithWhereWithoutUsersInput = {
-  where?: Prisma.ProgramWhereInput
-  data: Prisma.XOR<Prisma.ProgramUpdateWithoutUsersInput, Prisma.ProgramUncheckedUpdateWithoutUsersInput>
-}
-
-export type ProgramUpdateWithoutUsersInput = {
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  status?: Prisma.EnumProgramStatusFieldUpdateOperationsInput | $Enums.ProgramStatus
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProgramsNestedInput
-}
-
-export type ProgramUncheckedUpdateWithoutUsersInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  status?: Prisma.EnumProgramStatusFieldUpdateOperationsInput | $Enums.ProgramStatus
-  ownerId?: Prisma.IntFieldUpdateOperationsInput | number
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ProgramUpsertWithWhereUniqueWithoutOwnerInput = {
@@ -643,6 +583,64 @@ export type ProgramScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Program"> | Date | string
 }
 
+export type ProgramCreateWithoutEnrollmentsInput = {
+  name: string
+  description?: string | null
+  startDate: Date | string
+  status: $Enums.ProgramStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner: Prisma.UserCreateNestedOneWithoutOwnedProgramsInput
+}
+
+export type ProgramUncheckedCreateWithoutEnrollmentsInput = {
+  id?: number
+  name: string
+  description?: string | null
+  startDate: Date | string
+  status: $Enums.ProgramStatus
+  ownerId: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ProgramCreateOrConnectWithoutEnrollmentsInput = {
+  where: Prisma.ProgramWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProgramCreateWithoutEnrollmentsInput, Prisma.ProgramUncheckedCreateWithoutEnrollmentsInput>
+}
+
+export type ProgramUpsertWithoutEnrollmentsInput = {
+  update: Prisma.XOR<Prisma.ProgramUpdateWithoutEnrollmentsInput, Prisma.ProgramUncheckedUpdateWithoutEnrollmentsInput>
+  create: Prisma.XOR<Prisma.ProgramCreateWithoutEnrollmentsInput, Prisma.ProgramUncheckedCreateWithoutEnrollmentsInput>
+  where?: Prisma.ProgramWhereInput
+}
+
+export type ProgramUpdateToOneWithWhereWithoutEnrollmentsInput = {
+  where?: Prisma.ProgramWhereInput
+  data: Prisma.XOR<Prisma.ProgramUpdateWithoutEnrollmentsInput, Prisma.ProgramUncheckedUpdateWithoutEnrollmentsInput>
+}
+
+export type ProgramUpdateWithoutEnrollmentsInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumProgramStatusFieldUpdateOperationsInput | $Enums.ProgramStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProgramsNestedInput
+}
+
+export type ProgramUncheckedUpdateWithoutEnrollmentsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumProgramStatusFieldUpdateOperationsInput | $Enums.ProgramStatus
+  ownerId?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type ProgramCreateManyOwnerInput = {
   id?: number
   name: string
@@ -660,7 +658,7 @@ export type ProgramUpdateWithoutOwnerInput = {
   status?: Prisma.EnumProgramStatusFieldUpdateOperationsInput | $Enums.ProgramStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  users?: Prisma.UserUpdateManyWithoutProgramNestedInput
+  enrollments?: Prisma.UserProgramUpdateManyWithoutProgramNestedInput
 }
 
 export type ProgramUncheckedUpdateWithoutOwnerInput = {
@@ -671,7 +669,7 @@ export type ProgramUncheckedUpdateWithoutOwnerInput = {
   status?: Prisma.EnumProgramStatusFieldUpdateOperationsInput | $Enums.ProgramStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  users?: Prisma.UserUncheckedUpdateManyWithoutProgramNestedInput
+  enrollments?: Prisma.UserProgramUncheckedUpdateManyWithoutProgramNestedInput
 }
 
 export type ProgramUncheckedUpdateManyWithoutOwnerInput = {
@@ -690,11 +688,11 @@ export type ProgramUncheckedUpdateManyWithoutOwnerInput = {
  */
 
 export type ProgramCountOutputType = {
-  users: number
+  enrollments: number
 }
 
 export type ProgramCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  users?: boolean | ProgramCountOutputTypeCountUsersArgs
+  enrollments?: boolean | ProgramCountOutputTypeCountEnrollmentsArgs
 }
 
 /**
@@ -710,8 +708,8 @@ export type ProgramCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Exte
 /**
  * ProgramCountOutputType without action
  */
-export type ProgramCountOutputTypeCountUsersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.UserWhereInput
+export type ProgramCountOutputTypeCountEnrollmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserProgramWhereInput
 }
 
 
@@ -725,7 +723,7 @@ export type ProgramSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   createdAt?: boolean
   updatedAt?: boolean
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  users?: boolean | Prisma.Program$usersArgs<ExtArgs>
+  enrollments?: boolean | Prisma.Program$enrollmentsArgs<ExtArgs>
   _count?: boolean | Prisma.ProgramCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["program"]>
 
@@ -767,7 +765,7 @@ export type ProgramSelectScalar = {
 export type ProgramOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "startDate" | "status" | "ownerId" | "createdAt" | "updatedAt", ExtArgs["result"]["program"]>
 export type ProgramInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  users?: boolean | Prisma.Program$usersArgs<ExtArgs>
+  enrollments?: boolean | Prisma.Program$enrollmentsArgs<ExtArgs>
   _count?: boolean | Prisma.ProgramCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProgramIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -781,7 +779,7 @@ export type $ProgramPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   name: "Program"
   objects: {
     owner: Prisma.$UserPayload<ExtArgs>
-    users: Prisma.$UserPayload<ExtArgs>[]
+    enrollments: Prisma.$UserProgramPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1187,7 +1185,7 @@ readonly fields: ProgramFieldRefs;
 export interface Prisma__ProgramClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   owner<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  users<T extends Prisma.Program$usersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Program$usersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  enrollments<T extends Prisma.Program$enrollmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Program$enrollmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserProgramPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1621,27 +1619,27 @@ export type ProgramDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
 }
 
 /**
- * Program.users
+ * Program.enrollments
  */
-export type Program$usersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Program$enrollmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the User
+   * Select specific fields to fetch from the UserProgram
    */
-  select?: Prisma.UserSelect<ExtArgs> | null
+  select?: Prisma.UserProgramSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the User
+   * Omit specific fields from the UserProgram
    */
-  omit?: Prisma.UserOmit<ExtArgs> | null
+  omit?: Prisma.UserProgramOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.UserInclude<ExtArgs> | null
-  where?: Prisma.UserWhereInput
-  orderBy?: Prisma.UserOrderByWithRelationInput | Prisma.UserOrderByWithRelationInput[]
-  cursor?: Prisma.UserWhereUniqueInput
+  include?: Prisma.UserProgramInclude<ExtArgs> | null
+  where?: Prisma.UserProgramWhereInput
+  orderBy?: Prisma.UserProgramOrderByWithRelationInput | Prisma.UserProgramOrderByWithRelationInput[]
+  cursor?: Prisma.UserProgramWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.UserScalarFieldEnum | Prisma.UserScalarFieldEnum[]
+  distinct?: Prisma.UserProgramScalarFieldEnum | Prisma.UserProgramScalarFieldEnum[]
 }
 
 /**

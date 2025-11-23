@@ -5,5 +5,4 @@ export interface CreateUserData {
   fullName: string;
   password: string;
   role: 'ADMIN' | 'STUDENT';
-  programId?: number | null;
 }

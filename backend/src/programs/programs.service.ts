@@ -181,13 +181,16 @@ export class ProgramsService {
           throw new ForbiddenException('You do not have permission to view this program. Only the owner can access it.');
         }
       } else {
-        // For STUDENT users: check if they are enrolled in the program
-        const user = await this.prisma.user.findUnique({
-          where: { id: userId },
-          select: { programId: true },
+        const enrollment = await this.prisma.userProgram.findUnique({
+          where: {
+            userId_programId: {
+              userId: userId,
+              programId: id,
+            },
+          },
         });
 
-        if (!user || user.programId !== id) {
+        if (!enrollment) {
           this.logger.warn(`Student ${userId} attempted to view program ${id} they are not enrolled in`);
           throw new ForbiddenException('You do not have permission to view this program. You must be enrolled in the program to access it.');
         }
@@ -365,28 +368,45 @@ export class ProgramsService {
         throw new NotFoundException(`User with ID ${userId} not found`);
       }
 
-      // Check if user is already enrolled in this program
-      if (user.programId === programId) {
+      const existingEnrollment = await this.prisma.userProgram.findUnique({
+        where: {
+          userId_programId: {
+            userId: userId,
+            programId: programId,
+          },
+        },
+      });
+
+      if (existingEnrollment) {
         this.logger.warn(`User ${userId} is already enrolled in program ${programId}`);
         throw new ConflictException(`User with ID ${userId} is already enrolled in program ${programId}`);
       }
 
-      // Update user's program assignment
-      const updatedUser = await this.prisma.user.update({
-        where: { id: userId },
+      const enrollment = await this.prisma.userProgram.create({
         data: {
+          userId: userId,
           programId: programId,
         },
         include: {
+          user: {
+            select: {
+              id: true,
+              fullName: true,
+              email: true,
+              role: true,
+              createdAt: true,
+              updatedAt: true,
+            },
+          },
           program: true,
         },
       });
 
-      // Remove password from response
-      const { password, ...result } = updatedUser;
-
       this.logger.log(`Successfully enrolled user ${userId} to program ${programId} by owner: ${ownerId}`);
-      return result;
+      return {
+        ...enrollment.user,
+        program: enrollment.program,
+      };
     } catch (error) {
       if (error instanceof NotFoundException || error instanceof ConflictException || error instanceof ForbiddenException) {
         throw error;
@@ -428,24 +448,34 @@ export class ProgramsService {
         throw new ForbiddenException('You do not have permission to view users of this program. Only the owner can access this information.');
       }
 
-      // Fetch all users enrolled in the program
-      const users = await this.prisma.user.findMany({
+      const enrollments = await this.prisma.userProgram.findMany({
         where: {
           programId: programId,
         },
         include: {
-          program: true,
+          user: {
+            select: {
+              id: true,
+              fullName: true,
+              email: true,
+              role: true,
+              createdAt: true,
+              updatedAt: true,
+            },
+          },
         },
         orderBy: {
           createdAt: 'desc',
         },
       });
 
-      // Remove passwords from response
-      const usersWithoutPasswords = users.map(({ password, ...user }) => user);
+      const users = enrollments.map((enrollment) => ({
+        ...enrollment.user,
+        enrollmentDate: enrollment.createdAt,
+      }));
 
-      this.logger.log(`Successfully fetched ${usersWithoutPasswords.length} users for program ${programId} by owner: ${ownerId}`);
-      return usersWithoutPasswords;
+      this.logger.log(`Successfully fetched ${users.length} users for program ${programId} by owner: ${ownerId}`);
+      return users;
     } catch (error) {
       if (error instanceof NotFoundException || error instanceof ForbiddenException) {
         throw error;
@@ -458,7 +488,7 @@ export class ProgramsService {
 
   /**
    * Unenrolls a user from a program.
-   * Sets the user's programId to null, effectively removing the enrollment.
+   * Removes the enrollment relationship from the user_programs table.
    * Ensures only the owner can unenroll users from their program.
    * 
    * @param programId - Program ID
@@ -500,17 +530,26 @@ export class ProgramsService {
         throw new NotFoundException(`User with ID ${userId} not found`);
       }
 
-      // Check if user is enrolled in this program
-      if (user.programId !== programId) {
+      const enrollment = await this.prisma.userProgram.findUnique({
+        where: {
+          userId_programId: {
+            userId: userId,
+            programId: programId,
+          },
+        },
+      });
+
+      if (!enrollment) {
         this.logger.warn(`User ${userId} is not enrolled in program ${programId}`);
         throw new BadRequestException(`User with ID ${userId} is not enrolled in program ${programId}`);
       }
 
-      // Update user's program assignment to null (unenroll)
-      await this.prisma.user.update({
-        where: { id: userId },
-        data: {
-          programId: null,
+      await this.prisma.userProgram.delete({
+        where: {
+          userId_programId: {
+            userId: userId,
+            programId: programId,
+          },
         },
       });
 

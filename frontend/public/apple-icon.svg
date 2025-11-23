@@ -1,0 +1,8 @@
+<svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="180" height="180" rx="40" fill="#000000"/>
+  <path d="M90 30L45 55V125L90 150L135 125V55L90 30Z" fill="#FFFFFF" fill-opacity="0.9"/>
+  <path d="M90 40L56.25 60V120L90 140L123.75 120V60L90 40Z" fill="#000000"/>
+  <path d="M73.125 78.75H106.875V84.375H73.125V78.75Z" fill="#FFFFFF"/>
+  <path d="M73.125 95.625H106.875V101.25H73.125V95.625Z" fill="#FFFFFF"/>
+  <circle cx="90" cy="112.5" r="8.4375" fill="#FFFFFF"/>
+</svg>

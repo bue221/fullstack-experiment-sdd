@@ -54,32 +54,21 @@ export class UsersService {
         throw new ConflictException(`User with email ${createUserDto.email} already exists`);
       }
 
-      // Validate programId if provided
-      if (createUserDto.programId) {
-        const program = await this.prisma.program.findUnique({
-          where: { id: createUserDto.programId },
-        });
-
-        if (!program) {
-          this.logger.warn(`Attempted to assign invalid program ID: ${createUserDto.programId}`);
-          throw new BadRequestException(`Program with ID ${createUserDto.programId} does not exist`);
-        }
-      }
-
-      // Hash password using bcrypt (10 salt rounds)
       const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
 
-      // Create user
       const user = await this.prisma.user.create({
         data: {
           email: createUserDto.email,
           fullName: createUserDto.fullName,
           password: hashedPassword,
           role: createUserDto.role,
-          programId: createUserDto.programId || null,
         },
         include: {
-          program: true,
+          enrollments: {
+            include: {
+              program: true,
+            },
+          },
         },
       });
 
@@ -120,7 +109,11 @@ export class UsersService {
       }
 
       if (programId) {
-        where.programId = programId;
+        where.enrollments = {
+          some: {
+            programId: programId,
+          },
+        };
       }
 
       if (search) {
@@ -140,7 +133,11 @@ export class UsersService {
             createdAt: 'desc',
           },
           include: {
-            program: true,
+            enrollments: {
+              include: {
+                program: true,
+              },
+            },
           },
         }),
         this.prisma.user.count({ where }),
@@ -179,7 +176,11 @@ export class UsersService {
       const user = await this.prisma.user.findUnique({
         where: { id },
         include: {
-          program: true,
+          enrollments: {
+            include: {
+              program: true,
+            },
+          },
         },
       });
 
@@ -242,32 +243,22 @@ export class UsersService {
         }
       }
 
-      // Validate programId if provided
-      if (updateUserDto.programId !== undefined && updateUserDto.programId !== null) {
-        const program = await this.prisma.program.findUnique({
-          where: { id: updateUserDto.programId },
-        });
-
-        if (!program) {
-          this.logger.warn(`Attempted to assign invalid program ID: ${updateUserDto.programId}`);
-          throw new BadRequestException(`Program with ID ${updateUserDto.programId} does not exist`);
-        }
-      }
-
-      // Prepare update data
       const updateData: any = { ...updateUserDto };
+      delete updateData.programId;
 
-      // Hash password if it's being updated
       if (updateUserDto.password) {
         updateData.password = await bcrypt.hash(updateUserDto.password, 10);
       }
 
-      // Update user
       const user = await this.prisma.user.update({
         where: { id },
         data: updateData,
         include: {
-          program: true,
+          enrollments: {
+            include: {
+              program: true,
+            },
+          },
         },
       });
 
@@ -363,7 +354,11 @@ export class UsersService {
           email: 'asc',
         },
         include: {
-          program: true,
+          enrollments: {
+            include: {
+              program: true,
+            },
+          },
         },
       });
 

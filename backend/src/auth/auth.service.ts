@@ -44,11 +44,14 @@ export class AuthService {
     try {
       this.logger.debug(`Validating user credentials for email: ${email}`);
 
-      // Find user by email
       const user = await this.prisma.user.findUnique({
         where: { email },
         include: {
-          program: true,
+          enrollments: {
+            include: {
+              program: true,
+            },
+          },
         },
       });
 
@@ -89,7 +92,11 @@ export class AuthService {
       const user = await this.prisma.user.findUnique({
         where: { id: payload.sub },
         include: {
-          program: true,
+          enrollments: {
+            include: {
+              program: true,
+            },
+          },
         },
       });
 

@@ -82,7 +82,7 @@ export default function ForbiddenPage() {
           <Button
             variant="contained"
             startIcon={<HomeIcon />}
-            onClick={() => router.push('/programs')}
+            onClick={() => router.push('/dashboard/programs')}
             sx={{ 
               textTransform: 'none',
               width: { xs: '100%', sm: 'auto' },

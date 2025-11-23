@@ -65,7 +65,7 @@ async function main() {
     });
     console.log(`✅ Program created: ${program.name} (ID: ${program.id}) owned by ${admin1.email}`);
 
-    // Create Student User (associated with program)
+    // Create Student User
     console.log('🎓 Creating student user...');
     const student = await prisma.user.create({
       data: {
@@ -73,10 +73,19 @@ async function main() {
         fullName: 'John Student',
         password: studentPassword,
         role: UserRole.STUDENT,
-        programId: program.id,
       },
     });
     console.log(`✅ Student created: ${student.email} (ID: ${student.id})`);
+
+    // Create enrollment (associate student with program)
+    console.log('📝 Creating enrollment...');
+    await prisma.userProgram.create({
+      data: {
+        userId: student.id,
+        programId: program.id,
+      },
+    });
+    console.log(`✅ Enrollment created: ${student.email} enrolled in ${program.name}`);
 
     console.log('\n✨ Seed completed successfully!');
     console.log('\n📋 Summary:');

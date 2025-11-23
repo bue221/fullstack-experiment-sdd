@@ -44,14 +44,5 @@ export class CreateUserDto {
   @IsEnum(UserRole, { message: 'Role must be either ADMIN or STUDENT' })
   @IsNotEmpty({ message: 'Role is required' })
   role: UserRole;
-
-  @ApiPropertyOptional({
-    description: 'Program ID to associate the user with (optional)',
-    example: 1,
-    type: Number,
-  })
-  @IsOptional()
-  @IsInt({ message: 'Program ID must be an integer' })
-  programId?: number;
 }
 

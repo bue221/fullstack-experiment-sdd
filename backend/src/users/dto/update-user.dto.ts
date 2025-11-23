@@ -44,15 +44,5 @@ export class UpdateUserDto {
   @IsOptional()
   @IsEnum(UserRole, { message: 'Role must be either ADMIN or STUDENT' })
   role?: UserRole;
-
-  @ApiPropertyOptional({
-    description: 'Program ID to associate the user with (can be null to remove association)',
-    example: 1,
-    type: Number,
-    nullable: true,
-  })
-  @IsOptional()
-  @IsInt({ message: 'Program ID must be an integer' })
-  programId?: number | null;
 }
 

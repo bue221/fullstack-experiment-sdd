@@ -96,7 +96,7 @@ export class AuthController {
         email: 'admin@example.com',
         fullName: 'Administrator',
         role: 'ADMIN',
-        programId: null,
+        enrollments: [],
         createdAt: '2024-01-01T00:00:00.000Z',
         updatedAt: '2024-01-01T00:00:00.000Z',
       },

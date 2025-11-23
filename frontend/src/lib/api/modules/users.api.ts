@@ -17,7 +17,6 @@ export const createUsersApi = (apiInstance: AxiosInstance) => ({
     fullName: string;
     password: string;
     role: 'ADMIN' | 'STUDENT';
-    programId?: number | null;
   }) => {
     const response = await apiInstance.post('/users', data);
     return response.data;

@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import {
   Box,
   Typography,
@@ -16,17 +16,328 @@ import {
   IconButton,
   InputAdornment,
   Alert,
-} from '@mui/material';
+} from "@mui/material";
 import {
   Edit as EditIcon,
   Delete as DeleteIcon,
   Visibility as VisibilityIcon,
   Search as SearchIcon,
   Add as AddIcon,
-} from '@mui/icons-material';
-import { Loading, Error } from '@/components';
-import { useAuth } from '@/contexts/AuthContext';
-import { usePrograms } from '../hooks/usePrograms';
-import { useProgramMutations } from '../hooks/useProgramMutations';
-import { formatDate, getStatusColor } from '@/utils';
+} from "@mui/icons-material";
+import { Loading, Error } from "@/components";
+import { useAuth } from "@/contexts/AuthContext";
+import { usePrograms } from "../hooks/usePrograms";
+import { useProgramMutations } from "../hooks/useProgramMutations";
+import { formatDate, getStatusColor } from "@/utils";
 
+export function ProgramList() {
+  const router = useRouter();
+  const { user } = useAuth();
+  const { programs, isLoading, error, refresh } = usePrograms();
+  const { handleDelete } = useProgramMutations();
+  const [filteredPrograms, setFilteredPrograms] = useState(programs);
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [statusFilter, setStatusFilter] = useState<string>("");
+
+  useEffect(() => {
+    let filtered = [...programs];
+
+    if (searchQuery.trim()) {
+      filtered = filtered.filter((p) =>
+        p.name.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+
+    if (statusFilter) {
+      filtered = filtered.filter((p) => p.status === statusFilter);
+    }
+
+    setFilteredPrograms(filtered);
+  }, [searchQuery, statusFilter, programs]);
+
+  const handleEdit = (id: number) => {
+    router.push(`/dashboard/programs/${id}/edit`);
+  };
+
+  const handleDeleteClick = async (id: number, name: string) => {
+    try {
+      await handleDelete(id, name);
+      refresh();
+    } catch (err) {
+      // Error already handled in hook
+    }
+  };
+
+  const handleViewDetail = (id: number) => {
+    router.push(`/dashboard/programs/${id}/manage`);
+  };
+
+  const handleCreate = () => {
+    router.push("/dashboard/programs/create");
+  };
+
+  if (!user || user.role !== "ADMIN") {
+    return null;
+  }
+
+  return (
+    <Box>
+      <Box
+        sx={{
+          mb: { xs: 3, sm: 4 },
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: { xs: "flex-start", sm: "center" },
+          flexWrap: "wrap",
+          gap: 2,
+        }}
+      >
+        <Box sx={{ flex: { xs: "1 1 100%", sm: "0 1 auto" } }}>
+          <Typography
+            variant="h4"
+            component="h1"
+            gutterBottom
+            sx={{
+              fontWeight: 600,
+              fontSize: { xs: "1.5rem", sm: "2rem" },
+            }}
+          >
+            Mis Programas
+          </Typography>
+          <Typography
+            variant="body1"
+            color="text.secondary"
+            sx={{ fontSize: { xs: "0.875rem", sm: "1rem" } }}
+          >
+            Administra tus programas y cursos
+          </Typography>
+        </Box>
+        {user?.role === "ADMIN" && (
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={handleCreate}
+            sx={{
+              textTransform: "none",
+              width: { xs: "100%", sm: "auto" },
+            }}
+          >
+            Crear Programa
+          </Button>
+        )}
+      </Box>
+
+      <Box
+        sx={{
+          mb: { xs: 2, sm: 3 },
+          display: "flex",
+          gap: { xs: 1.5, sm: 2 },
+          flexWrap: "wrap",
+        }}
+      >
+        <TextField
+          placeholder="Buscar por nombre..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          InputProps={{
+            startAdornment: (
+              <InputAdornment position="start">
+                <SearchIcon />
+              </InputAdornment>
+            ),
+          }}
+          sx={{
+            minWidth: { xs: "100%", sm: 250 },
+            flexGrow: { xs: 1, sm: 1 },
+            "& .MuiInputBase-root": {
+              fontSize: { xs: "0.875rem", sm: "1rem" },
+            },
+          }}
+        />
+        <TextField
+          select
+          label="Estado"
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          sx={{
+            minWidth: { xs: "100%", sm: 150 },
+            "& .MuiInputBase-root": {
+              fontSize: { xs: "0.875rem", sm: "1rem" },
+            },
+          }}
+        >
+          <MenuItem value="">Todos</MenuItem>
+          <MenuItem value="ACTIVE">Activo</MenuItem>
+          <MenuItem value="INACTIVE">Inactivo</MenuItem>
+          <MenuItem value="ARCHIVED">Archivado</MenuItem>
+        </TextField>
+      </Box>
+
+      {isLoading && <Loading message="Cargando programas..." />}
+
+      {!isLoading && error && (
+        <Error
+          message={error}
+          title="Error al cargar los programas"
+          showHomeButton
+          homePath="/dashboard/programs"
+        />
+      )}
+
+      {!isLoading && !error && (
+        <>
+          {filteredPrograms.length === 0 ? (
+            <Alert severity="info">
+              {programs.length === 0
+                ? "No tienes programas creados. Crea tu primer programa para comenzar."
+                : "No se encontraron programas con los filtros aplicados."}
+            </Alert>
+          ) : (
+            <Grid container spacing={{ xs: 2, sm: 3 }}>
+              {filteredPrograms.map((program) => (
+                <Grid item xs={12} sm={6} md={6} lg={4} key={program.id}>
+                  <Card
+                    sx={{
+                      height: "100%",
+                      display: "flex",
+                      flexDirection: "column",
+                      transition: "transform 0.2s, box-shadow 0.2s",
+                      "@media (hover: hover)": {
+                        "&:hover": {
+                          transform: "translateY(-4px)",
+                          boxShadow: 4,
+                        },
+                      },
+                      "@media (hover: none)": {
+                        "&:active": {
+                          transform: "scale(0.98)",
+                        },
+                      },
+                    }}
+                  >
+                    <CardContent sx={{ flexGrow: 1, p: { xs: 2, sm: 3 } }}>
+                      <Box
+                        sx={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "flex-start",
+                          mb: { xs: 1.5, sm: 2 },
+                          flexWrap: "wrap",
+                          gap: 1,
+                        }}
+                      >
+                        <Typography
+                          variant="h6"
+                          component="h2"
+                          sx={{
+                            fontWeight: 600,
+                            flex: 1,
+                            color: "text.primary",
+                            fontSize: { xs: "1rem", sm: "1.25rem" },
+                            minWidth: 0,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                          }}
+                        >
+                          {program.name}
+                        </Typography>
+                        <Chip
+                          label={program.status}
+                          color={getStatusColor(program.status)}
+                          size="small"
+                          sx={{
+                            ml: { xs: 0.5, sm: 1 },
+                            fontWeight: 600,
+                            fontSize: { xs: "0.6875rem", sm: "0.75rem" },
+                            height: { xs: 20, sm: 24 },
+                            "& .MuiChip-label": {
+                              fontWeight: 600,
+                            },
+                          }}
+                        />
+                      </Box>
+                      {program.description && (
+                        <Typography
+                          variant="body2"
+                          sx={{
+                            mb: { xs: 1.5, sm: 2 },
+                            color: "text.primary",
+                            opacity: 0.85,
+                            lineHeight: 1.6,
+                            fontSize: { xs: "0.8125rem", sm: "0.875rem" },
+                          }}
+                        >
+                          {program.description}
+                        </Typography>
+                      )}
+                      <Typography
+                        variant="caption"
+                        sx={{
+                          color: "text.primary",
+                          opacity: 0.7,
+                          fontWeight: 500,
+                          fontSize: { xs: "0.6875rem", sm: "0.75rem" },
+                        }}
+                      >
+                        Inicio: {formatDate(program.startDate)}
+                      </Typography>
+                    </CardContent>
+                    <CardActions
+                      sx={{
+                        justifyContent: "flex-end",
+                        gap: { xs: 0.5, sm: 1 },
+                        p: { xs: 1.5, sm: 2 },
+                        pt: 0,
+                        flexWrap: "wrap",
+                      }}
+                    >
+                      <IconButton
+                        size="small"
+                        color="primary"
+                        onClick={() => handleViewDetail(program.id)}
+                        title="Ver detalle"
+                        sx={{
+                          fontSize: { xs: "1.125rem", sm: "1.25rem" },
+                        }}
+                      >
+                        <VisibilityIcon fontSize="inherit" />
+                      </IconButton>
+                      {user?.role === "ADMIN" && (
+                        <>
+                          <IconButton
+                            size="small"
+                            color="primary"
+                            onClick={() => handleEdit(program.id)}
+                            title="Editar"
+                            sx={{
+                              fontSize: { xs: "1.125rem", sm: "1.25rem" },
+                            }}
+                          >
+                            <EditIcon fontSize="inherit" />
+                          </IconButton>
+                          <IconButton
+                            size="small"
+                            color="error"
+                            onClick={() =>
+                              handleDeleteClick(program.id, program.name)
+                            }
+                            title="Eliminar"
+                            sx={{
+                              fontSize: { xs: "1.125rem", sm: "1.25rem" },
+                            }}
+                          >
+                            <DeleteIcon fontSize="inherit" />
+                          </IconButton>
+                        </>
+                      )}
+                    </CardActions>
+                  </Card>
+                </Grid>
+              ))}
+            </Grid>
+          )}
+        </>
+      )}
+    </Box>
+  );
+}

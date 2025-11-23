@@ -27,3 +27,8 @@ export type Program = Prisma.ProgramModel
  * 
  */
 export type User = Prisma.UserModel
+/**
+ * Model UserProgram
+ * 
+ */
+export type UserProgram = Prisma.UserProgramModel

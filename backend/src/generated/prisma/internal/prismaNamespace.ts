@@ -385,7 +385,8 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   Program: 'Program',
-  User: 'User'
+  User: 'User',
+  UserProgram: 'UserProgram'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -401,7 +402,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "program" | "user"
+    modelProps: "program" | "user" | "userProgram"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -553,6 +554,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    UserProgram: {
+      payload: Prisma.$UserProgramPayload<ExtArgs>
+      fields: Prisma.UserProgramFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.UserProgramFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserProgramPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.UserProgramFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserProgramPayload>
+        }
+        findFirst: {
+          args: Prisma.UserProgramFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserProgramPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.UserProgramFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserProgramPayload>
+        }
+        findMany: {
+          args: Prisma.UserProgramFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserProgramPayload>[]
+        }
+        create: {
+          args: Prisma.UserProgramCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserProgramPayload>
+        }
+        createMany: {
+          args: Prisma.UserProgramCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.UserProgramCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserProgramPayload>[]
+        }
+        delete: {
+          args: Prisma.UserProgramDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserProgramPayload>
+        }
+        update: {
+          args: Prisma.UserProgramUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserProgramPayload>
+        }
+        deleteMany: {
+          args: Prisma.UserProgramDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.UserProgramUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UserProgramUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserProgramPayload>[]
+        }
+        upsert: {
+          args: Prisma.UserProgramUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserProgramPayload>
+        }
+        aggregate: {
+          args: Prisma.UserProgramAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateUserProgram>
+        }
+        groupBy: {
+          args: Prisma.UserProgramGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserProgramGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.UserProgramCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserProgramCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -612,12 +687,22 @@ export const UserScalarFieldEnum = {
   email: 'email',
   password: 'password',
   role: 'role',
-  programId: 'programId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const UserProgramScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  programId: 'programId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserProgramScalarFieldEnum = (typeof UserProgramScalarFieldEnum)[keyof typeof UserProgramScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -814,6 +899,7 @@ export type PrismaClientOptions = ({
 export type GlobalOmitConfig = {
   program?: Prisma.ProgramOmit
   user?: Prisma.UserOmit
+  userProgram?: Prisma.UserProgramOmit
 }
 
 /* Types for Logging */

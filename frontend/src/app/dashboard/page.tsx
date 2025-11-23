@@ -11,7 +11,7 @@ import {
   Fab,
 } from '@mui/material';
 import { Add as AddIcon, School as SchoolIcon, People as PeopleIcon } from '@mui/icons-material';
-import { ProtectedLayout, Loading, Error } from '@/components';
+import { Loading, Error } from '@/components';
 import { usePrograms } from '@/features/programs';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -24,7 +24,7 @@ function DashboardContent() {
   
   useEffect(() => {
     if (!authLoading && user && user.role === 'STUDENT') {
-      router.replace('/my-learning');
+      router.replace('/dashboard/my-learning');
     }
   }, [user, authLoading, router]);
 
@@ -46,7 +46,7 @@ function DashboardContent() {
 
   
   const handleCreateProgram = () => {
-    router.push('/programs/create');
+    router.push('/dashboard/programs/create');
   };
 
   return (
@@ -201,10 +201,6 @@ function DashboardContent() {
 
 
 export default function DashboardPage() {
-  return (
-    <ProtectedLayout>
-      <DashboardContent />
-    </ProtectedLayout>
-  );
+  return <DashboardContent />;
 }
 

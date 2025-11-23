@@ -22,8 +22,8 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CreateProgramDto } from './dto/create-program.dto';
 import { EnrollUserDto } from './dto/enroll-user.dto';
 import { QueryProgramsDto } from './dto/query-programs.dto';
@@ -132,7 +132,6 @@ export class ProgramsController {
         fullName: 'John Doe',
         email: 'john.doe@example.com',
         role: 'STUDENT',
-        programId: 1,
         program: {
           id: 1,
           name: 'Full Stack Development Bootcamp',
@@ -225,7 +224,7 @@ export class ProgramsController {
   /**
    * Unenroll a user from a program.
    * Requires valid JWT token in Authorization header.
-   * Sets the user's programId to null, removing the enrollment relationship.
+   * Removes the enrollment relationship from the user_programs table.
    * 
    * IMPORTANT: This route must be defined before the generic :id route to avoid routing conflicts.
    */
@@ -233,7 +232,7 @@ export class ProgramsController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Unenroll a user from a program',
-    description: 'Removes a user from a program by setting their programId to null. The user remains in the system but loses access to the program. Requires valid JWT authentication.',
+    description: 'Removes a user from a program by deleting the enrollment record. The user remains in the system but loses access to the program. Requires valid JWT authentication.',
   })
   @ApiParam({ name: 'id', type: Number, description: 'Program ID' })
   @ApiParam({ name: 'userId', type: Number, description: 'User ID to unenroll' })
