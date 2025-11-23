@@ -17,6 +17,7 @@ import { programsApi, normalizeProgramsResponse } from '@/lib/api';
 import { useToast } from '@/contexts/ToastContext';
 import { AssignUserModal } from './AssignUserModal';
 import { Program } from '@/types';
+import { formatDate, getStatusColor } from '@/utils';
 
 /**
  * Dashboard Component.
@@ -97,42 +98,6 @@ export function Dashboard() {
     // fetchPrograms();
   };
 
-  /**
-   * Get status color for chip.
-   * 
-   * @param status - Program status
-   * @returns Chip color variant
-   */
-  const getStatusColor = (status: string): 'success' | 'warning' | 'default' => {
-    switch (status) {
-      case 'ACTIVE':
-        return 'success';
-      case 'INACTIVE':
-        return 'warning';
-      case 'ARCHIVED':
-        return 'default';
-      default:
-        return 'default';
-    }
-  };
-
-  /**
-   * Format date to readable string.
-   * 
-   * @param dateString - ISO date string
-   * @returns Formatted date string
-   */
-  const formatDate = (dateString: string): string => {
-    try {
-      return new Date(dateString).toLocaleDateString('es-ES', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      });
-    } catch {
-      return dateString;
-    }
-  };
 
   return (
     <Box sx={{ width: '100%', py: 4 }}>

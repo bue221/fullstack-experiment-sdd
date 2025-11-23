@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { CircularProgress, Box } from '@mui/material';
+import { Loading } from '@/components/Loading';
 
 /**
  * Home Page Component.
@@ -26,16 +26,5 @@ export default function Home() {
   }, [isAuthenticated, isLoading, router]);
 
   // Show loading while checking authentication
-  return (
-    <Box
-      sx={{
-        display: 'flex',
-        minHeight: '100vh',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <CircularProgress />
-    </Box>
-  );
+  return <Loading message="Cargando..." fullScreen />;
 }

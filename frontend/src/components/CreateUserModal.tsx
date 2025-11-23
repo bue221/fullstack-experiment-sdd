@@ -2,6 +2,7 @@
 
 import { useToast } from "@/contexts/ToastContext";
 import { usersApi } from "@/lib/api";
+import { isValidEmail, validatePassword, validateRequired, generatePassword } from "@/utils";
 import {
   Alert,
   Box,
@@ -50,30 +51,6 @@ interface CreateUserModalProps {
   onSuccess?: () => void; // Optional callback after successful creation
 }
 
-/**
- * Generate a random password.
- * @param length - Password length (default: 12)
- * @returns Generated password string
- */
-const generatePassword = (length: number = 12): string => {
-  const chars =
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
-  let password = "";
-  for (let i = 0; i < length; i++) {
-    password += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return password;
-};
-
-/**
- * Validate email format.
- * @param email - Email string to validate
- * @returns true if valid, false otherwise
- */
-const isValidEmail = (email: string): boolean => {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(email);
-};
 
 export function CreateUserModal({
   open,
@@ -110,20 +87,23 @@ export function CreateUserModal({
   const validateForm = (): boolean => {
     const newErrors: typeof errors = {};
 
-    if (!fullName.trim()) {
-      newErrors.fullName = "El nombre completo es requerido";
+    // Validate full name
+    const fullNameValidation = validateRequired(fullName, 'Nombre completo');
+    if (!fullNameValidation.isValid) {
+      newErrors.fullName = fullNameValidation.error || 'El nombre completo es requerido';
     }
 
+    // Validate email
     if (!email.trim()) {
       newErrors.email = "El email es requerido";
     } else if (!isValidEmail(email)) {
       newErrors.email = "El formato del email no es válido";
     }
 
-    if (!password.trim()) {
-      newErrors.password = "La contraseña es requerida";
-    } else if (password.length < 6) {
-      newErrors.password = "La contraseña debe tener al menos 6 caracteres";
+    // Validate password
+    const passwordValidation = validatePassword(password, 6);
+    if (!passwordValidation.isValid) {
+      newErrors.password = passwordValidation.error || "La contraseña debe tener al menos 6 caracteres";
     }
 
     setErrors(newErrors);

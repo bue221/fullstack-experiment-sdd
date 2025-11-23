@@ -100,18 +100,23 @@ export function PrivateLayout({ children }: PrivateLayoutProps) {
 
   /**
    * Navigation menu items.
+   * Dashboard and Programs are only for ADMIN users.
    */
   const menuItems = [
-    {
-      text: 'Dashboard',
-      icon: <DashboardIcon />,
-      path: '/dashboard',
-    },
-    {
-      text: 'Mis Programas',
-      icon: <SchoolIcon />,
-      path: '/programs',
-    },
+    ...(user?.role === 'ADMIN'
+      ? [
+          {
+            text: 'Dashboard',
+            icon: <DashboardIcon />,
+            path: '/dashboard',
+          },
+          {
+            text: 'Mis Programas',
+            icon: <SchoolIcon />,
+            path: '/programs',
+          },
+        ]
+      : []),
     ...(user?.role === 'STUDENT'
       ? [
           {

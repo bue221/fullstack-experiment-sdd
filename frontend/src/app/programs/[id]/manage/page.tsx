@@ -34,14 +34,16 @@ import {
   PersonRemove as PersonRemoveIcon,
   Warning as WarningIcon,
 } from '@mui/icons-material';
-import { ProtectedRoute } from '@/components/ProtectedRoute';
-import { PrivateLayout } from '@/components/PrivateLayout';
+import { ProtectedLayout } from '@/components/ProtectedLayout';
+import { Loading } from '@/components/Loading';
+import { Error } from '@/components/Error';
 import { programsApi } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { AssignUserModal } from '@/components/AssignUserModal';
 import { CreateUserModal } from '@/components/CreateUserModal';
 import { Program, User } from '@/types';
+import { formatDate, getStatusColor } from '@/utils';
 
 /**
  * Extended User interface with createdAt for enrollment date.
@@ -247,37 +249,6 @@ function ManageProgramContent() {
     router.push(`/programs/${programId}/edit`);
   };
 
-  /**
-   * Get status color for chip.
-   */
-  const getStatusColor = (status: string): 'success' | 'warning' | 'default' => {
-    switch (status) {
-      case 'ACTIVE':
-        return 'success';
-      case 'INACTIVE':
-        return 'warning';
-      case 'ARCHIVED':
-        return 'default';
-      default:
-        return 'default';
-    }
-  };
-
-  /**
-   * Format date to readable string.
-   */
-  const formatDate = (dateString?: string): string => {
-    if (!dateString) return 'N/A';
-    try {
-      return new Date(dateString).toLocaleDateString('es-ES', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      });
-    } catch {
-      return dateString;
-    }
-  };
 
   // Redirect to 403 page if ownership validation fails
   useEffect(() => {
@@ -288,27 +259,22 @@ function ManageProgramContent() {
 
   // Show 403 Forbidden if ownership validation fails
   if (forbidden) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '200px' }}>
-        <CircularProgress />
-      </Box>
-    );
+    return <Loading message="Redirigiendo..." />;
   }
 
   // Loading state
   if (isLoading) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '200px' }}>
-        <CircularProgress />
-      </Box>
-    );
+    return <Loading message="Cargando programa..." />;
   }
 
   if (!program) {
     return (
-      <Alert severity="error">
-        Programa no encontrado
-      </Alert>
+      <Error
+        message="El programa solicitado no fue encontrado."
+        title="Programa no encontrado"
+        showHomeButton
+        homePath="/programs"
+      />
     );
   }
 
@@ -687,10 +653,8 @@ function ManageProgramContent() {
  */
 export default function ManageProgramPage() {
   return (
-    <ProtectedRoute>
-      <PrivateLayout>
-        <ManageProgramContent />
-      </PrivateLayout>
-    </ProtectedRoute>
+    <ProtectedLayout>
+      <ManageProgramContent />
+    </ProtectedLayout>
   );
 }

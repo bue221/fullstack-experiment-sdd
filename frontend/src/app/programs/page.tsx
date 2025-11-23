@@ -14,9 +14,8 @@ import {
   Button,
   Chip,
   IconButton,
-  CircularProgress,
-  Alert,
   InputAdornment,
+  Alert,
 } from '@mui/material';
 import {
   Edit as EditIcon,
@@ -25,12 +24,14 @@ import {
   Search as SearchIcon,
   Add as AddIcon,
 } from '@mui/icons-material';
-import { ProtectedRoute } from '@/components/ProtectedRoute';
-import { PrivateLayout } from '@/components/PrivateLayout';
+import { ProtectedLayout } from '@/components/ProtectedLayout';
+import { Loading } from '@/components/Loading';
+import { Error } from '@/components/Error';
 import { programsApi, normalizeProgramsResponse } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { Program } from '@/types';
+import { formatDate, getStatusColor } from '@/utils';
 
 /**
  * Programs Catalog Page Component.
@@ -40,10 +41,12 @@ import { Program } from '@/types';
  * - Search filter by name
  * - Status filter (ACTIVE/INACTIVE)
  * - Actions: Edit, Delete, View Detail, Manage Students
+ * 
+ * Only accessible for ADMIN users. STUDENT users are redirected to /my-learning.
  */
 function ProgramsContent() {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
   const { showSuccess, showError } = useToast();
   const [programs, setPrograms] = useState<Program[]>([]);
   const [filteredPrograms, setFilteredPrograms] = useState<Program[]>([]);
@@ -53,10 +56,25 @@ function ProgramsContent() {
   const [statusFilter, setStatusFilter] = useState<string>('');
 
   /**
-   * Fetch programs on component mount.
-   * Backend automatically filters by ownership, so we just display what we receive.
+   * Redirect STUDENT users to /my-learning.
    */
   useEffect(() => {
+    if (!authLoading && user && user.role === 'STUDENT') {
+      router.replace('/my-learning');
+    }
+  }, [user, authLoading, router]);
+
+  /**
+   * Fetch programs on component mount.
+   * Backend automatically filters by ownership, so we just display what we receive.
+   * Only runs for ADMIN users.
+   */
+  useEffect(() => {
+    // Don't fetch if user is not ADMIN
+    if (!user || user.role !== 'ADMIN') {
+      return;
+    }
+
     const fetchPrograms = async () => {
       try {
         setIsLoading(true);
@@ -83,10 +101,18 @@ function ProgramsContent() {
       }
     };
 
-    if (user) {
-      fetchPrograms();
-    }
+    fetchPrograms();
   }, [user, showError]);
+
+  // Don't render content for STUDENT users (will redirect)
+  if (!authLoading && user && user.role === 'STUDENT') {
+    return null;
+  }
+
+  // Don't render content if not ADMIN
+  if (!authLoading && user && user.role !== 'ADMIN') {
+    return null;
+  }
 
   /**
    * Apply filters when search query or status filter changes.
@@ -164,36 +190,6 @@ function ProgramsContent() {
     router.push('/programs/create');
   };
 
-  /**
-   * Get status color for chip.
-   */
-  const getStatusColor = (status: string): 'success' | 'warning' | 'default' => {
-    switch (status) {
-      case 'ACTIVE':
-        return 'success';
-      case 'INACTIVE':
-        return 'warning';
-      case 'ARCHIVED':
-        return 'default';
-      default:
-        return 'default';
-    }
-  };
-
-  /**
-   * Format date to readable string.
-   */
-  const formatDate = (dateString: string): string => {
-    try {
-      return new Date(dateString).toLocaleDateString('es-ES', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      });
-    } catch {
-      return dateString;
-    }
-  };
 
   return (
     <Box>
@@ -275,17 +271,16 @@ function ProgramsContent() {
       </Box>
 
       {/* Loading State */}
-      {isLoading && (
-        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '200px' }}>
-          <CircularProgress />
-        </Box>
-      )}
+      {isLoading && <Loading message="Cargando programas..." />}
 
       {/* Error State */}
       {!isLoading && error && (
-        <Alert severity="error" sx={{ mb: 3 }}>
-          {error}
-        </Alert>
+        <Error
+          message={error}
+          title="Error al cargar los programas"
+          showHomeButton
+          homePath="/programs"
+        />
       )}
 
       {/* Programs Grid */}
@@ -447,11 +442,9 @@ function ProgramsContent() {
  */
 export default function ProgramsPage() {
   return (
-    <ProtectedRoute>
-      <PrivateLayout>
-        <ProgramsContent />
-      </PrivateLayout>
-    </ProtectedRoute>
+    <ProtectedLayout>
+      <ProgramsContent />
+    </ProtectedLayout>
   );
 }
 

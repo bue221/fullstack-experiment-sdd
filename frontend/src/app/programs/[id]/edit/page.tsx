@@ -13,12 +13,11 @@ import {
   MenuItem,
   Card,
   CardContent,
-  Alert,
-  CircularProgress,
 } from '@mui/material';
 import { ArrowBack as ArrowBackIcon } from '@mui/icons-material';
-import { ProtectedRoute } from '@/components/ProtectedRoute';
-import { PrivateLayout } from '@/components/PrivateLayout';
+import { ProtectedLayout } from '@/components/ProtectedLayout';
+import { Loading } from '@/components/Loading';
+import { Error } from '@/components/Error';
 import { programsApi } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
@@ -165,9 +164,13 @@ function EditProgramContent() {
   // Check if user is ADMIN
   if (user?.role !== 'ADMIN') {
     return (
-      <Alert severity="error">
-        No tienes permisos para editar programas. Solo los administradores pueden realizar esta acción.
-      </Alert>
+      <Error
+        message="No tienes permisos para editar programas. Solo los administradores pueden realizar esta acción."
+        title="Acceso Denegado"
+        showHomeButton
+        homePath="/programs"
+        severity="warning"
+      />
     );
   }
 
@@ -180,20 +183,12 @@ function EditProgramContent() {
 
   // Show 403 Forbidden if ownership validation fails
   if (forbidden) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '200px' }}>
-        <CircularProgress />
-      </Box>
-    );
+    return <Loading message="Redirigiendo..." />;
   }
 
   // Loading state
   if (isLoading) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '200px' }}>
-        <CircularProgress />
-      </Box>
-    );
+    return <Loading message="Cargando programa..." />;
   }
 
   // Get minimum date (tomorrow)
@@ -341,11 +336,9 @@ function EditProgramContent() {
  */
 export default function EditProgramPage() {
   return (
-    <ProtectedRoute>
-      <PrivateLayout>
-        <EditProgramContent />
-      </PrivateLayout>
-    </ProtectedRoute>
+    <ProtectedLayout>
+      <EditProgramContent />
+    </ProtectedLayout>
   );
 }
 

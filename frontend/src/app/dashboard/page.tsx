@@ -9,12 +9,11 @@ import {
   CardContent,
   Typography,
   Fab,
-  CircularProgress,
-  Alert,
 } from '@mui/material';
 import { Add as AddIcon, School as SchoolIcon, People as PeopleIcon } from '@mui/icons-material';
-import { ProtectedRoute } from '@/components/ProtectedRoute';
-import { PrivateLayout } from '@/components/PrivateLayout';
+import { ProtectedLayout } from '@/components/ProtectedLayout';
+import { Loading } from '@/components/Loading';
+import { Error } from '@/components/Error';
 import { programsApi, normalizeProgramsResponse } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
@@ -27,21 +26,37 @@ import { Program } from '@/types';
  * - Metrics cards: "Mis Programas Activos", "Total Estudiantes Inscritos"
  * - Quick action: FAB button to create new program
  * 
+ * Only accessible for ADMIN users. STUDENT users are redirected to /my-learning.
  * Only shows programs where ownerId === currentUser.id for ADMIN users.
  */
 function DashboardContent() {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
   const { showError } = useToast();
   const [programs, setPrograms] = useState<Program[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
   /**
-   * Fetch programs on component mount.
-   * Filters by ownership for ADMIN users.
+   * Redirect STUDENT users to /my-learning.
    */
   useEffect(() => {
+    if (!authLoading && user && user.role === 'STUDENT') {
+      router.replace('/my-learning');
+    }
+  }, [user, authLoading, router]);
+
+  /**
+   * Fetch programs on component mount.
+   * Filters by ownership for ADMIN users.
+   * Only runs for ADMIN users.
+   */
+  useEffect(() => {
+    // Don't fetch if user is not ADMIN
+    if (!user || user.role !== 'ADMIN') {
+      return;
+    }
+
     const fetchPrograms = async () => {
       try {
         setIsLoading(true);
@@ -67,10 +82,18 @@ function DashboardContent() {
       }
     };
 
-    if (user) {
-      fetchPrograms();
-    }
+    fetchPrograms();
   }, [user, showError]);
+
+  // Don't render content for STUDENT users (will redirect)
+  if (!authLoading && user && user.role === 'STUDENT') {
+    return null;
+  }
+
+  // Don't render content if not ADMIN
+  if (!authLoading && user && user.role !== 'ADMIN') {
+    return null;
+  }
 
   /**
    * Calculate metrics.
@@ -112,17 +135,16 @@ function DashboardContent() {
       </Box>
 
       {/* Loading State */}
-      {isLoading && (
-        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '200px' }}>
-          <CircularProgress />
-        </Box>
-      )}
+      {isLoading && <Loading message="Cargando programas..." />}
 
       {/* Error State */}
       {!isLoading && error && (
-        <Alert severity="error" sx={{ mb: 3 }}>
-          {error}
-        </Alert>
+        <Error
+          message={error}
+          title="Error al cargar el dashboard"
+          showHomeButton
+          homePath="/dashboard"
+        />
       )}
 
       {/* Metrics Cards */}
@@ -243,11 +265,9 @@ function DashboardContent() {
  */
 export default function DashboardPage() {
   return (
-    <ProtectedRoute>
-      <PrivateLayout>
-        <DashboardContent />
-      </PrivateLayout>
-    </ProtectedRoute>
+    <ProtectedLayout>
+      <DashboardContent />
+    </ProtectedLayout>
   );
 }
 

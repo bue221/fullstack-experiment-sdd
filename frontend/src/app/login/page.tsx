@@ -15,6 +15,7 @@ import {
   CircularProgress,
   Container,
 } from '@mui/material';
+import { Loading } from '@/components/Loading';
 import { useAuth } from '@/contexts/AuthContext';
 import { getErrorMessage } from '@/lib/api';
 
@@ -84,18 +85,7 @@ export default function LoginPage() {
 
   // Show loading state while checking authentication
   if (authLoading) {
-    return (
-      <Box
-        sx={{
-          display: 'flex',
-          minHeight: '100vh',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <CircularProgress />
-      </Box>
-    );
+    return <Loading message="Verificando autenticación..." fullScreen />;
   }
 
   return (

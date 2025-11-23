@@ -13,12 +13,11 @@ import {
   MenuItem,
   Card,
   CardContent,
-  Alert,
   CircularProgress,
 } from '@mui/material';
 import { ArrowBack as ArrowBackIcon } from '@mui/icons-material';
-import { ProtectedRoute } from '@/components/ProtectedRoute';
-import { PrivateLayout } from '@/components/PrivateLayout';
+import { ProtectedLayout } from '@/components/ProtectedLayout';
+import { Error } from '@/components/Error';
 import { programsApi } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
@@ -117,9 +116,13 @@ function CreateProgramContent() {
   // Check if user is ADMIN
   if (user?.role !== 'ADMIN') {
     return (
-      <Alert severity="error">
-        No tienes permisos para crear programas. Solo los administradores pueden realizar esta acción.
-      </Alert>
+      <Error
+        message="No tienes permisos para crear programas. Solo los administradores pueden realizar esta acción."
+        title="Acceso Denegado"
+        showHomeButton
+        homePath="/programs"
+        severity="warning"
+      />
     );
   }
 
@@ -268,11 +271,9 @@ function CreateProgramContent() {
  */
 export default function CreateProgramPage() {
   return (
-    <ProtectedRoute>
-      <PrivateLayout>
-        <CreateProgramContent />
-      </PrivateLayout>
-    </ProtectedRoute>
+    <ProtectedLayout>
+      <CreateProgramContent />
+    </ProtectedLayout>
   );
 }
 
