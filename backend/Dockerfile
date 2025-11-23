@@ -5,7 +5,7 @@ WORKDIR /app
 
 FROM base AS dependencies
 
-COPY package*.json ./
+COPY package.json package-lock.json ./
 RUN npm ci --include=dev
 
 FROM base AS builder
@@ -30,7 +30,7 @@ RUN adduser --system --uid 1001 nestjs
 
 COPY --from=builder --chown=nestjs:nodejs /app/node_modules ./node_modules
 COPY --from=builder --chown=nestjs:nodejs /app/dist ./dist
-COPY --from=builder --chown=nestjs:nodejs /app/package*.json ./
+COPY --from=builder --chown=nestjs:nodejs /app/package.json /app/package-lock.json ./
 COPY --from=builder --chown=nestjs:nodejs /app/prisma ./prisma
 COPY --from=builder --chown=nestjs:nodejs /app/prisma.config.js ./prisma.config.js
 COPY --from=builder --chown=nestjs:nodejs /app/generated ./generated
