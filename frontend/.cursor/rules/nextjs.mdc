@@ -1,29 +1,5 @@
-# Cursor Rules - Frontend (Next.js)
-
-## Principio Fundamental: Simplicidad y Legibilidad
-
-**El código debe ser tan simple que cualquier desarrollador pueda entenderlo sin explicación.**
-
 ---
-
-## Estructura de Componentes
-
-```
-src/
-├── app/                    # App Router (Next.js 14+)
-│   ├── (auth)/            # Route groups
-│   ├── programs/
-│   └── layout.tsx
-├── components/
-│   ├── ui/                # Componentes base reutilizables
-│   ├── forms/             # Componentes de formularios
-│   └── layout/           # Componentes de layout
-├── contexts/              # Context API para estado global
-├── hooks/                 # Custom hooks
-├── lib/                   # Utilidades y configuraciones
-└── types/                 # TypeScript types/interfaces
-```
-
+alwaysApply: false
 ---
 
 ## Reglas Específicas de Next.js
@@ -195,4 +171,3 @@ export default async function ProgramsPage() {
 - ❌ Efectos innecesarios o dependencias incorrectas
 - ❌ Server Components con `'use client'` innecesario
 - ❌ Fetching de datos en Client Components cuando se puede hacer en Server Components
-

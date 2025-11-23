@@ -57,4 +57,3 @@ Antes de hacer commit, verificar:
 - [ ] Los tipos de TypeScript están correctos
 - [ ] Los tests pasan y la cobertura es adecuada
 - [ ] El código sigue las convenciones del proyecto
-

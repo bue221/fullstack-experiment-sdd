@@ -1,28 +1,5 @@
-# Cursor Rules - Backend (NestJS)
-
-## Principio Fundamental: Simplicidad y Legibilidad
-
-**El código debe ser tan simple que cualquier desarrollador pueda entenderlo sin explicación.**
-
 ---
-
-## Estructura de Módulos
-
-```
-src/
-├── [module-name]/
-│   ├── dto/
-│   │   ├── create-[module].dto.ts
-│   │   ├── update-[module].dto.ts
-│   │   └── filter-[module].dto.ts
-│   ├── entities/
-│   │   └── [module].entity.ts
-│   ├── [module].controller.ts
-│   ├── [module].service.ts
-│   ├── [module].module.ts
-│   └── [module].spec.ts
-```
-
+alwaysApply: false
 ---
 
 ## Reglas Específicas de NestJS
@@ -36,7 +13,7 @@ src/
 - **Ejemplo de estructura simple**:
 
 ```typescript
-@Controller("programs")
+@Controller('programs')
 export class ProgramsController {
   constructor(private readonly programsService: ProgramsService) {}
 
@@ -64,7 +41,7 @@ export class ProgramsController {
 
 ```typescript
 export class CreateProgramDto {
-  @ApiProperty({ example: "Full Stack Development" })
+  @ApiProperty({ example: 'Full Stack Development' })
   @IsString()
   @MinLength(3)
   name: string;
@@ -146,4 +123,3 @@ export class CreateProgramDto {
 - ❌ Ignorar errores con `catch` vacío
 - ❌ Usar `any` en TypeScript
 - ❌ Controllers con más de 10 endpoints (dividir en módulos)
-

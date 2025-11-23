@@ -1,15 +1,10 @@
-import { PrismaClient, UserRole, ProgramStatus } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
+import { ProgramStatus, UserRole } from './generated/client';
 
-const prisma = new PrismaClient();
+import { PrismaClient } from './generated/client';
 
-/**
- * Seed script to populate the database with initial test data.
- * This includes:
- * - 1 Admin user
- * - 1 Student user
- * - 2 Test programs
- */
+const prisma = new PrismaClient({} as any)
+
 async function main() {
   console.log('Starting seed...');
 
