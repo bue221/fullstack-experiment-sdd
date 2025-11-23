@@ -7,7 +7,10 @@ import axios, { AxiosInstance, AxiosError } from 'axios';
  * Handles:
  * - Base URL configuration
  * - Request/Response interceptors for authentication
- * - Error handling
+ * - Automatic error handling with Toast notifications
+ * 
+ * Toast notifications are shown for 4xx and 5xx errors via the ToastContext.
+ * The context must be available in the component tree to display notifications.
  */
 
 // Get API base URL from environment or default to localhost
@@ -45,8 +48,12 @@ api.interceptors.request.use(
 );
 
 /**
- * Response interceptor: Handle authentication errors.
- * Redirects to login if token is invalid or expired.
+ * Response interceptor: Handle authentication errors and show Toast notifications.
+ * - Redirects to login if token is invalid or expired (401)
+ * - Shows Toast notifications for 4xx and 5xx errors
+ * 
+ * Toast notifications are shown via the window object to avoid circular dependencies.
+ * The ToastContext must be available in the component tree.
  */
 api.interceptors.response.use(
   (response) => {
@@ -62,7 +69,21 @@ api.interceptors.response.use(
         // Redirect to login page
         window.location.href = '/login';
       }
+      return Promise.reject(error);
     }
+
+    // Handle 4xx and 5xx errors with Toast notifications
+    if (error.response && (error.response.status >= 400)) {
+      // Show Toast notification via window event (to avoid circular dependencies)
+      if (typeof window !== 'undefined') {
+        const errorMessage = getErrorMessage(error);
+        // Dispatch custom event for Toast context to handle
+        window.dispatchEvent(new CustomEvent('api-error', {
+          detail: { message: errorMessage, status: error.response.status }
+        }));
+      }
+    }
+
     return Promise.reject(error);
   },
 );
@@ -105,14 +126,97 @@ export const authApi = {
  */
 export const programsApi = {
   /**
-   * Get all programs.
+   * Get all programs with optional pagination and filtering.
    * Requires valid JWT token in Authorization header.
    * 
-   * @returns Array of programs
+   * @param params - Optional query parameters (page, limit, status, name)
+   * @returns Paginated programs response with data and meta
    * @throws AxiosError if token is invalid
    */
-  getAll: async () => {
-    const response = await api.get('/programs');
+  getAll: async (params?: {
+    page?: number;
+    limit?: number;
+    status?: string;
+    name?: string;
+  }) => {
+    const response = await api.get('/programs', { params });
+    return response.data;
+  },
+
+  /**
+   * Get program by ID.
+   * Requires valid JWT token in Authorization header.
+   * 
+   * @param id - Program ID
+   * @returns Program object
+   * @throws AxiosError if token is invalid or program not found
+   */
+  getById: async (id: number) => {
+    const response = await api.get(`/programs/${id}`);
+    return response.data;
+  },
+
+  /**
+   * Enroll a user to a program.
+   * Requires valid JWT token in Authorization header.
+   * 
+   * @param programId - Program ID
+   * @param userId - User ID to enroll
+   * @returns Updated user object with program assignment
+   * @throws AxiosError if token is invalid, program/user not found, or user already enrolled
+   */
+  enrollUser: async (programId: number, userId: number) => {
+    const response = await api.post(`/programs/${programId}/enroll`, { userId });
+    return response.data;
+  },
+
+  /**
+   * Get all users enrolled in a program.
+   * Requires valid JWT token in Authorization header.
+   * 
+   * @param programId - Program ID
+   * @returns Array of user objects
+   * @throws AxiosError if token is invalid or program not found
+   */
+  getUsersByProgram: async (programId: number) => {
+    const response = await api.get(`/programs/${programId}/users`);
+    return response.data;
+  },
+};
+
+/**
+ * Users API endpoints.
+ */
+export const usersApi = {
+  /**
+   * Get all users with optional pagination and filtering.
+   * Requires valid JWT token and ADMIN role.
+   * 
+   * @param params - Optional query parameters (page, limit, role, search, programId)
+   * @returns Paginated users response with items and meta
+   * @throws AxiosError if token is invalid or user is not ADMIN
+   */
+  getAll: async (params?: {
+    page?: number;
+    limit?: number;
+    role?: string;
+    search?: string;
+    programId?: number;
+  }) => {
+    const response = await api.get('/users', { params });
+    return response.data;
+  },
+
+  /**
+   * Get user by ID.
+   * Requires valid JWT token. Users can only access their own profile unless ADMIN.
+   * 
+   * @param id - User ID
+   * @returns User object
+   * @throws AxiosError if token is invalid or user not found
+   */
+  getById: async (id: number) => {
+    const response = await api.get(`/users/${id}`);
     return response.data;
   },
 };
