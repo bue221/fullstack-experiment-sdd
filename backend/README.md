@@ -31,6 +31,61 @@
 $ npm install
 ```
 
+## Database Configuration
+
+This project uses Prisma as ORM and PostgreSQL as database.
+
+### Prerequisites
+
+1. Start the PostgreSQL database using Docker:
+
+```bash
+# From the root directory
+$ docker-compose -f infra/docker-compose.db.yml up -d
+```
+
+2. Configure environment variables:
+
+Copy the `.env.example` file to `.env` and update the database connection string if needed:
+
+```bash
+$ cp .env.example .env
+```
+
+The default configuration connects to:
+- Host: `localhost`
+- Port: `5432`
+- Database: `course_management`
+- User: `postgres`
+- Password: `postgres`
+
+### Prisma Setup
+
+1. Generate Prisma Client:
+
+```bash
+$ npm run prisma:generate
+```
+
+2. Create and run migrations:
+
+```bash
+$ npm run prisma:migrate
+```
+
+3. (Optional) Open Prisma Studio to manage your database visually:
+
+```bash
+$ npm run prisma:studio
+```
+
+### Prisma Scripts
+
+- `npm run prisma:generate` - Generate Prisma Client
+- `npm run prisma:migrate` - Create and apply migrations (development)
+- `npm run prisma:migrate:deploy` - Apply migrations (production)
+- `npm run prisma:studio` - Open Prisma Studio GUI
+
 ## Compile and run the project
 
 ```bash
