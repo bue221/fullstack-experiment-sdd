@@ -223,6 +223,55 @@ export class ProgramsController {
   }
 
   /**
+   * Unenroll a user from a program.
+   * Requires valid JWT token in Authorization header.
+   * Sets the user's programId to null, removing the enrollment relationship.
+   * 
+   * IMPORTANT: This route must be defined before the generic :id route to avoid routing conflicts.
+   */
+  @Delete(':id/enroll/:userId')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Unenroll a user from a program',
+    description: 'Removes a user from a program by setting their programId to null. The user remains in the system but loses access to the program. Requires valid JWT authentication.',
+  })
+  @ApiParam({ name: 'id', type: Number, description: 'Program ID' })
+  @ApiParam({ name: 'userId', type: Number, description: 'User ID to unenroll' })
+  @ApiResponse({
+    status: 200,
+    description: 'User unenrolled successfully',
+    schema: {
+      example: {
+        message: 'User with ID 5 has been successfully unenrolled from program 1',
+      },
+    },
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad request - User is not enrolled in the program',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - Invalid or missing JWT token',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden - Only the program owner can unenroll users',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Program or user not found',
+  })
+  async unenrollUser(
+    @Param('id', ParseIntPipe) programId: number,
+    @Param('userId', ParseIntPipe) userId: number,
+    @CurrentUser() user: any,
+  ) {
+    this.logger.log(`Unenrolling user ${userId} from program ${programId} by owner: ${user.id}`);
+    return this.programsService.unenrollUser(programId, userId, user.id);
+  }
+
+  /**
    * Get program by ID.
    * Requires valid JWT token in Authorization header.
    */

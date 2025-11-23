@@ -455,5 +455,79 @@ export class ProgramsService {
       throw new InternalServerErrorException('An error occurred while fetching users for the program');
     }
   }
+
+  /**
+   * Unenrolls a user from a program.
+   * Sets the user's programId to null, effectively removing the enrollment.
+   * Ensures only the owner can unenroll users from their program.
+   * 
+   * @param programId - Program ID
+   * @param userId - User ID to unenroll
+   * @param ownerId - ID of the user attempting to unenroll (from JWT token)
+   * @returns Success message
+   * @throws NotFoundException if program or user does not exist
+   * @throws ForbiddenException if user is not the owner of the program
+   * @throws BadRequestException if user is not enrolled in the program
+   * @throws InternalServerErrorException if database operation fails
+   */
+  async unenrollUser(programId: number, userId: number, ownerId: number) {
+    try {
+      this.logger.debug(`Unenrolling user ${userId} from program ${programId} by owner: ${ownerId}`);
+
+      // Check if program exists
+      const program = await this.prisma.program.findUnique({
+        where: { id: programId },
+      });
+
+      if (!program) {
+        this.logger.warn(`Program not found with ID: ${programId}`);
+        throw new NotFoundException(`Program with ID ${programId} not found`);
+      }
+
+      // Validate ownership: only the owner can unenroll users from their program
+      if (program.ownerId !== ownerId) {
+        this.logger.warn(`User ${ownerId} attempted to unenroll users from program ${programId} owned by ${program.ownerId}`);
+        throw new ForbiddenException('You do not have permission to unenroll users from this program. Only the owner can manage enrollments.');
+      }
+
+      // Check if user exists
+      const user = await this.prisma.user.findUnique({
+        where: { id: userId },
+      });
+
+      if (!user) {
+        this.logger.warn(`User not found with ID: ${userId}`);
+        throw new NotFoundException(`User with ID ${userId} not found`);
+      }
+
+      // Check if user is enrolled in this program
+      if (user.programId !== programId) {
+        this.logger.warn(`User ${userId} is not enrolled in program ${programId}`);
+        throw new BadRequestException(`User with ID ${userId} is not enrolled in program ${programId}`);
+      }
+
+      // Update user's program assignment to null (unenroll)
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: {
+          programId: null,
+        },
+      });
+
+      this.logger.log(`Successfully unenrolled user ${userId} from program ${programId} by owner: ${ownerId}`);
+      return { message: `User with ID ${userId} has been successfully unenrolled from program ${programId}` };
+    } catch (error) {
+      if (
+        error instanceof NotFoundException ||
+        error instanceof ForbiddenException ||
+        error instanceof BadRequestException
+      ) {
+        throw error;
+      }
+
+      this.logger.error(`Error unenrolling user ${userId} from program ${programId}`, error);
+      throw new InternalServerErrorException('An error occurred while unenrolling the user');
+    }
+  }
 }
 

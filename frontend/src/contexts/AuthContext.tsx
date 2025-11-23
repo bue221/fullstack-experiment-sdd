@@ -2,27 +2,13 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { authApi } from '@/lib/api';
-
-/**
- * User interface definition.
- */
-export interface User {
-  id: number;
-  email: string;
-  fullName: string;
-  role: 'ADMIN' | 'STUDENT';
-  programId?: number | null;
-  program?: {
-    id: number;
-    name: string;
-  } | null;
-}
+import { User, UserWithProgram } from '@/types';
 
 /**
  * Authentication context interface.
  */
 interface AuthContextType {
-  user: User | null;
+  user: UserWithProgram | null;
   isLoading: boolean;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<void>;
@@ -48,7 +34,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
  * @param children - React children components
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<UserWithProgram | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -73,7 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           try {
             // Validate token by fetching user profile
             const userData = await authApi.getCurrentUser();
-            const userWithoutPassword: User = {
+            const userWithoutPassword: UserWithProgram = {
               id: userData.id,
               email: userData.email,
               fullName: userData.fullName,
@@ -125,13 +111,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Fetch user profile using the token
       try {
         const userData = await authApi.getCurrentUser();
-        const userWithoutPassword: User = {
+        const userWithoutPassword: UserWithProgram = {
           id: userData.id,
           email: userData.email,
           fullName: userData.fullName,
           role: userData.role,
-          programId: userData.programId,
-          program: userData.program,
+          programId: userData.programId || null,
+          program: userData.program || null,
         };
 
         // Store user in localStorage
@@ -142,7 +128,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Fallback to JWT payload if /auth/me fails
         try {
           const payload = JSON.parse(atob(response.access_token.split('.')[1]));
-          const userData: User = {
+          const userData: UserWithProgram = {
             id: payload.sub,
             email: payload.email,
             fullName: '', // Not in JWT payload

@@ -6,64 +6,59 @@ import {
   Box,
   Typography,
   Grid,
-  Card,
-  CardContent,
+  Paper,
   Button,
-  List,
-  ListItem,
-  ListItemText,
-  ListItemAvatar,
-  Avatar,
   Chip,
   CircularProgress,
   Alert,
-  Divider,
+  Avatar,
+  IconButton,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions,
+  Skeleton,
 } from '@mui/material';
 import {
   ArrowBack as ArrowBackIcon,
-  Person as PersonIcon,
+  PersonAdd as PersonAddIcon,
   Edit as EditIcon,
   CalendarToday as CalendarIcon,
+  PersonRemove as PersonRemoveIcon,
+  Warning as WarningIcon,
 } from '@mui/icons-material';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { PrivateLayout } from '@/components/PrivateLayout';
-import { programsApi, usersApi } from '@/lib/api';
+import { programsApi } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { AssignUserModal } from '@/components/AssignUserModal';
+import { CreateUserModal } from '@/components/CreateUserModal';
+import { Program, User } from '@/types';
 
 /**
- * Program interface.
+ * Extended User interface with createdAt for enrollment date.
  */
-interface Program {
-  id: number;
-  name: string;
-  description?: string;
-  startDate: string;
-  status: 'ACTIVE' | 'INACTIVE' | 'ARCHIVED';
-  ownerId?: number;
+interface StudentWithEnrollment extends User {
   createdAt?: string;
-  updatedAt?: string;
-}
-
-/**
- * User interface.
- */
-interface User {
-  id: number;
-  fullName: string;
-  email: string;
-  role: 'ADMIN' | 'STUDENT';
-  programId?: number | null;
 }
 
 /**
  * Manage Program Page Component.
  * 
  * Features:
- * - Left side: Program details (read-only)
- * - Right side: List of enrolled students
- * - "Inscribir Usuario" button opens modal
+ * - Left side: Program details (read-only) with quick edit button
+ * - Right side: Students table with enrollment management
+ * - "Matricular Estudiante" button opens enrollment modal
+ * - Unenroll functionality with confirmation dialog
+ * - Empty state when no students enrolled
  * - Ownership validation for ADMIN users
  */
 function ManageProgramContent() {
@@ -73,10 +68,14 @@ function ManageProgramContent() {
   const { user } = useAuth();
   const { showSuccess, showError } = useToast();
   const [program, setProgram] = useState<Program | null>(null);
-  const [students, setStudents] = useState<User[]>([]);
+  const [students, setStudents] = useState<StudentWithEnrollment[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingStudents, setIsLoadingStudents] = useState(false);
   const [assignUserModalOpen, setAssignUserModalOpen] = useState(false);
+  const [createUserModalOpen, setCreateUserModalOpen] = useState(false);
+  const [unenrollDialogOpen, setUnenrollDialogOpen] = useState(false);
+  const [selectedStudent, setSelectedStudent] = useState<StudentWithEnrollment | null>(null);
+  const [isUnenrolling, setIsUnenrolling] = useState(false);
   const [forbidden, setForbidden] = useState(false);
 
   /**
@@ -140,26 +139,105 @@ function ManageProgramContent() {
   };
 
   /**
-   * Handle opening the Assign User modal.
+   * Handle opening the enrollment modal.
    */
   const handleOpenAssignModal = () => {
     setAssignUserModalOpen(true);
   };
 
   /**
-   * Handle closing the Assign User modal.
+   * Handle closing the enrollment modal.
    */
   const handleCloseAssignModal = () => {
     setAssignUserModalOpen(false);
   };
 
   /**
-   * Handle successful user assignment.
+   * Handle successful user enrollment.
    */
-  const handleAssignSuccess = () => {
+  const handleEnrollSuccess = () => {
     handleCloseAssignModal();
-    showSuccess('Usuario asignado exitosamente al programa');
+    showSuccess('Usuario matriculado exitosamente al programa');
     fetchStudents();
+  };
+
+  /**
+   * Handle opening create user modal.
+   */
+  const handleOpenCreateUserModal = () => {
+    setCreateUserModalOpen(true);
+  };
+
+  /**
+   * Handle closing create user modal.
+   */
+  const handleCloseCreateUserModal = () => {
+    setCreateUserModalOpen(false);
+  };
+
+  /**
+   * Handle successful user creation.
+   * Reopen enrollment modal after user is created.
+   */
+  const handleCreateUserSuccess = () => {
+    handleCloseCreateUserModal();
+    showSuccess('Usuario registrado exitosamente');
+    // Optionally reopen enrollment modal
+    setAssignUserModalOpen(true);
+  };
+
+  /**
+   * Handle unenroll button click.
+   * Opens confirmation dialog.
+   */
+  const handleUnenrollClick = (student: StudentWithEnrollment) => {
+    setSelectedStudent(student);
+    setUnenrollDialogOpen(true);
+  };
+
+  /**
+   * Handle unenroll confirmation.
+   * Unenrolls the student from the program.
+   */
+  const handleUnenrollConfirm = async () => {
+    if (!selectedStudent || !programId) {
+      return;
+    }
+
+    try {
+      setIsUnenrolling(true);
+      await programsApi.unenrollUser(programId, selectedStudent.id);
+
+      // Show success message
+      showSuccess('Estudiante desvinculado exitosamente del programa');
+
+      // Close dialog and reset state
+      setUnenrollDialogOpen(false);
+      setSelectedStudent(null);
+
+      // Refresh students list
+      fetchStudents();
+    } catch (err: any) {
+      console.error('Error unenrolling user:', err);
+      // Check if it's a 403 Forbidden error from backend
+      if (err?.response?.status === 403) {
+        showError('No tienes permisos para desvincular usuarios de este programa.');
+      } else {
+        showError('Error al desvincular el estudiante. Por favor, intenta nuevamente.');
+      }
+    } finally {
+      setIsUnenrolling(false);
+    }
+  };
+
+  /**
+   * Handle unenroll dialog close.
+   */
+  const handleUnenrollDialogClose = () => {
+    if (!isUnenrolling) {
+      setUnenrollDialogOpen(false);
+      setSelectedStudent(null);
+    }
   };
 
   /**
@@ -188,7 +266,8 @@ function ManageProgramContent() {
   /**
    * Format date to readable string.
    */
-  const formatDate = (dateString: string): string => {
+  const formatDate = (dateString?: string): string => {
+    if (!dateString) return 'N/A';
     try {
       return new Date(dateString).toLocaleDateString('es-ES', {
         year: 'numeric',
@@ -285,7 +364,7 @@ function ManageProgramContent() {
                 width: { xs: '100%', sm: 'auto' },
               }}
             >
-              Editar Programa
+              Editar Información
             </Button>
           )}
         </Box>
@@ -294,204 +373,311 @@ function ManageProgramContent() {
       {/* Content Grid */}
       <Grid container spacing={{ xs: 2, sm: 3 }}>
         {/* Left: Program Details */}
-        <Grid item xs={12} md={6}>
-          <Card>
-            <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
-              <Typography 
-                variant="h6" 
-                gutterBottom 
-                sx={{ 
-                  fontWeight: 600, 
-                  mb: { xs: 2, sm: 3 },
-                  fontSize: { xs: '1rem', sm: '1.25rem' },
-                }}
-              >
-                Detalles del Programa
-              </Typography>
-              
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 1.5, sm: 2 } }}>
+        {/* @ts-ignore - MUI v7 Grid types issue */}
+        <Grid item xs={12} md={4}>
+          <Paper elevation={2} sx={{ p: { xs: 2, sm: 3 }, height: '100%' }}>
+            <Typography 
+              variant="h6" 
+              gutterBottom 
+              sx={{ 
+                fontWeight: 600, 
+                mb: { xs: 2, sm: 3 },
+                fontSize: { xs: '1rem', sm: '1.25rem' },
+              }}
+            >
+              Detalles del Programa
+            </Typography>
+            
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 1.5, sm: 2 } }}>
+              <Box>
+                <Typography 
+                  variant="caption" 
+                  color="text.secondary"
+                  sx={{ fontSize: { xs: '0.6875rem', sm: '0.75rem' } }}
+                >
+                  Nombre
+                </Typography>
+                <Typography 
+                  variant="body1" 
+                  sx={{ 
+                    fontWeight: 500,
+                    fontSize: { xs: '0.875rem', sm: '1rem' },
+                  }}
+                >
+                  {program.name}
+                </Typography>
+              </Box>
+
+              {program.description && (
                 <Box>
                   <Typography 
                     variant="caption" 
                     color="text.secondary"
                     sx={{ fontSize: { xs: '0.6875rem', sm: '0.75rem' } }}
                   >
-                    Nombre
+                    Descripción
                   </Typography>
                   <Typography 
-                    variant="body1" 
+                    variant="body1"
+                    sx={{ fontSize: { xs: '0.875rem', sm: '1rem' } }}
+                  >
+                    {program.description}
+                  </Typography>
+                </Box>
+              )}
+
+              <Box>
+                <Typography 
+                  variant="caption" 
+                  color="text.secondary"
+                  sx={{ fontSize: { xs: '0.6875rem', sm: '0.75rem' } }}
+                >
+                  Estado
+                </Typography>
+                <Box sx={{ mt: 0.5 }}>
+                  <Chip
+                    label={program.status}
+                    color={getStatusColor(program.status)}
+                    size="small"
                     sx={{ 
-                      fontWeight: 500,
-                      fontSize: { xs: '0.875rem', sm: '1rem' },
+                      fontSize: { xs: '0.6875rem', sm: '0.75rem' },
+                      height: { xs: 20, sm: 24 },
                     }}
-                  >
-                    {program.name}
-                  </Typography>
-                </Box>
-
-                {program.description && (
-                  <Box>
-                    <Typography 
-                      variant="caption" 
-                      color="text.secondary"
-                      sx={{ fontSize: { xs: '0.6875rem', sm: '0.75rem' } }}
-                    >
-                      Descripción
-                    </Typography>
-                    <Typography 
-                      variant="body1"
-                      sx={{ fontSize: { xs: '0.875rem', sm: '1rem' } }}
-                    >
-                      {program.description}
-                    </Typography>
-                  </Box>
-                )}
-
-                <Box>
-                  <Typography 
-                    variant="caption" 
-                    color="text.secondary"
-                    sx={{ fontSize: { xs: '0.6875rem', sm: '0.75rem' } }}
-                  >
-                    Estado
-                  </Typography>
-                  <Box sx={{ mt: 0.5 }}>
-                    <Chip
-                      label={program.status}
-                      color={getStatusColor(program.status)}
-                      size="small"
-                      sx={{ 
-                        fontSize: { xs: '0.6875rem', sm: '0.75rem' },
-                        height: { xs: 20, sm: 24 },
-                      }}
-                    />
-                  </Box>
-                </Box>
-
-                <Box>
-                  <Typography 
-                    variant="caption" 
-                    color="text.secondary"
-                    sx={{ fontSize: { xs: '0.6875rem', sm: '0.75rem' } }}
-                  >
-                    Fecha de Inicio
-                  </Typography>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
-                    <CalendarIcon sx={{ 
-                      fontSize: { xs: 14, sm: 16 }, 
-                      color: 'text.secondary' 
-                    }} />
-                    <Typography 
-                      variant="body1"
-                      sx={{ fontSize: { xs: '0.875rem', sm: '1rem' } }}
-                    >
-                      {formatDate(program.startDate)}
-                    </Typography>
-                  </Box>
+                  />
                 </Box>
               </Box>
-            </CardContent>
-          </Card>
+
+              <Box>
+                <Typography 
+                  variant="caption" 
+                  color="text.secondary"
+                  sx={{ fontSize: { xs: '0.6875rem', sm: '0.75rem' } }}
+                >
+                  Fecha de Inicio
+                </Typography>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
+                  <CalendarIcon sx={{ 
+                    fontSize: { xs: 14, sm: 16 }, 
+                    color: 'text.secondary' 
+                  }} />
+                  <Typography 
+                    variant="body1"
+                    sx={{ fontSize: { xs: '0.875rem', sm: '1rem' } }}
+                  >
+                    {formatDate(program.startDate)}
+                  </Typography>
+                </Box>
+              </Box>
+            </Box>
+          </Paper>
         </Grid>
 
         {/* Right: Enrolled Students */}
-        <Grid item xs={12} md={6}>
-          <Card>
-            <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
-              <Box sx={{ 
-                display: 'flex', 
-                justifyContent: 'space-between', 
-                alignItems: { xs: 'flex-start', sm: 'center' }, 
-                mb: { xs: 2, sm: 3 },
-                flexWrap: 'wrap',
-                gap: 1.5,
-              }}>
-                <Typography 
-                  variant="h6" 
+        {/* @ts-ignore - MUI v7 Grid types issue */}
+        <Grid item xs={12} md={8}>
+          <Paper elevation={2} sx={{ p: { xs: 2, sm: 3 } }}>
+            <Box sx={{ 
+              display: 'flex', 
+              justifyContent: 'space-between', 
+              alignItems: { xs: 'flex-start', sm: 'center' }, 
+              mb: { xs: 2, sm: 3 },
+              flexWrap: 'wrap',
+              gap: 1.5,
+            }}>
+              <Typography 
+                variant="h6" 
+                sx={{ 
+                  fontWeight: 600,
+                  fontSize: { xs: '1rem', sm: '1.25rem' },
+                }}
+              >
+                Estudiantes Inscritos
+              </Typography>
+              {user?.role === 'ADMIN' && (
+                <Button
+                  variant="contained"
+                  size="small"
+                  startIcon={<PersonAddIcon />}
+                  onClick={handleOpenAssignModal}
                   sx={{ 
-                    fontWeight: 600,
-                    fontSize: { xs: '1rem', sm: '1.25rem' },
+                    textTransform: 'none',
+                    width: { xs: '100%', sm: 'auto' },
                   }}
                 >
-                  Estudiantes Inscritos
+                  Matricular Estudiante
+                </Button>
+              )}
+            </Box>
+
+            {/* Students Table */}
+            {isLoadingStudents ? (
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                {[1, 2, 3].map((i) => (
+                  <Skeleton key={i} variant="rectangular" height={60} />
+                ))}
+              </Box>
+            ) : students.length === 0 ? (
+              // Empty State
+              <Box
+                sx={{
+                  textAlign: 'center',
+                  py: 6,
+                  px: 2,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: 2,
+                }}
+              >
+                <PersonAddIcon sx={{ fontSize: 64, color: 'text.secondary', opacity: 0.5 }} />
+                <Typography variant="h6" color="text.secondary" sx={{ fontWeight: 500 }}>
+                  Aún no hay estudiantes inscritos
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 400 }}>
+                  Comience a matricular estudiantes para darles acceso al contenido del curso.
                 </Typography>
                 {user?.role === 'ADMIN' && (
                   <Button
                     variant="contained"
-                    size="small"
-                    startIcon={<PersonIcon />}
+                    startIcon={<PersonAddIcon />}
                     onClick={handleOpenAssignModal}
-                    sx={{ 
-                      textTransform: 'none',
-                      width: { xs: '100%', sm: 'auto' },
-                    }}
+                    sx={{ mt: 2, textTransform: 'none' }}
                   >
-                    Inscribir Usuario
+                    Matricular Primer Estudiante
                   </Button>
                 )}
               </Box>
-
-              <Divider sx={{ mb: 2 }} />
-
-              {/* Students List */}
-              {isLoadingStudents ? (
-                <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
-                  <CircularProgress size={24} />
-                </Box>
-              ) : students.length === 0 ? (
-                <Alert severity="info">
-                  No hay estudiantes inscritos en este programa.
-                </Alert>
-              ) : (
-                <List sx={{ py: 0 }}>
-                  {students.map((student, index) => (
-                    <React.Fragment key={student.id}>
-                      <ListItem sx={{ px: { xs: 1, sm: 2 }, py: { xs: 1, sm: 1.5 } }}>
-                        <ListItemAvatar>
-                          <Avatar 
-                            sx={{ 
-                              bgcolor: 'primary.main',
-                              width: { xs: 32, sm: 40 },
-                              height: { xs: 32, sm: 40 },
-                              fontSize: { xs: '0.875rem', sm: '1rem' },
-                            }}
-                          >
-                            {student.fullName.charAt(0).toUpperCase()}
-                          </Avatar>
-                        </ListItemAvatar>
-                        <ListItemText
-                          primary={student.fullName}
-                          secondary={student.email}
-                          primaryTypographyProps={{
-                            sx: {
-                              fontSize: { xs: '0.875rem', sm: '1rem' },
-                              fontWeight: 500,
-                            },
-                          }}
-                          secondaryTypographyProps={{
-                            sx: {
-                              fontSize: { xs: '0.75rem', sm: '0.875rem' },
-                            },
-                          }}
-                        />
-                      </ListItem>
-                      {index < students.length - 1 && <Divider variant="inset" component="li" />}
-                    </React.Fragment>
-                  ))}
-                </List>
-              )}
-            </CardContent>
-          </Card>
+            ) : (
+              <TableContainer>
+                <Table size="small">
+                  <TableHead>
+                    <TableRow>
+                      <TableCell sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem' }, fontWeight: 600 }}>Estudiante</TableCell>
+                      <TableCell sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem' }, fontWeight: 600 }}>Email</TableCell>
+                      <TableCell sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem' }, fontWeight: 600 }}>Fecha de Inscripción</TableCell>
+                      {user?.role === 'ADMIN' && (
+                        <TableCell align="right" sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem' }, fontWeight: 600 }}>Acciones</TableCell>
+                      )}
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {students.map((student) => (
+                      <TableRow key={student.id} hover>
+                        <TableCell>
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                            <Avatar
+                              sx={{
+                                bgcolor: 'primary.main',
+                                width: { xs: 32, sm: 40 },
+                                height: { xs: 32, sm: 40 },
+                                fontSize: { xs: '0.875rem', sm: '1rem' },
+                              }}
+                            >
+                              {student.fullName.charAt(0).toUpperCase()}
+                            </Avatar>
+                            <Typography
+                              variant="body2"
+                              sx={{
+                                fontWeight: 500,
+                                fontSize: { xs: '0.875rem', sm: '1rem' },
+                              }}
+                            >
+                              {student.fullName}
+                            </Typography>
+                          </Box>
+                        </TableCell>
+                        <TableCell sx={{ fontSize: { xs: '0.8125rem', sm: '0.875rem' } }}>
+                          {student.email}
+                        </TableCell>
+                        <TableCell sx={{ fontSize: { xs: '0.8125rem', sm: '0.875rem' } }}>
+                          {formatDate(student.createdAt)}
+                        </TableCell>
+                        {user?.role === 'ADMIN' && (
+                          <TableCell align="right">
+                            <IconButton
+                              size="small"
+                              color="error"
+                              onClick={() => handleUnenrollClick(student)}
+                              title="Desvincular estudiante"
+                              sx={{
+                                '&:hover': {
+                                  bgcolor: 'error.light',
+                                  color: 'error.contrastText',
+                                },
+                              }}
+                            >
+                              <PersonRemoveIcon fontSize="small" />
+                            </IconButton>
+                          </TableCell>
+                        )}
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            )}
+          </Paper>
         </Grid>
       </Grid>
 
-      {/* Assign User Modal */}
+      {/* Enrollment Modal */}
       <AssignUserModal
         open={assignUserModalOpen}
         onClose={handleCloseAssignModal}
-        onSuccess={handleAssignSuccess}
+        onSuccess={handleEnrollSuccess}
         programId={programId}
+        onCreateUser={handleOpenCreateUserModal}
       />
+
+      {/* Create User Modal */}
+      <CreateUserModal
+        open={createUserModalOpen}
+        onClose={handleCloseCreateUserModal}
+        onSuccess={handleCreateUserSuccess}
+      />
+
+      {/* Unenroll Confirmation Dialog */}
+      <Dialog
+        open={unenrollDialogOpen}
+        onClose={handleUnenrollDialogClose}
+        disableEscapeKeyDown={isUnenrolling}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <WarningIcon color="error" />
+          Confirmar Desvinculación
+        </DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            ¿Está seguro que desea desvincular a <strong>{selectedStudent?.fullName}</strong> (
+            {selectedStudent?.email}) de este programa?
+            <br />
+            <br />
+            El usuario perderá el acceso al contenido del curso, pero seguirá existiendo en el sistema.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button
+            onClick={handleUnenrollDialogClose}
+            disabled={isUnenrolling}
+            color="inherit"
+            sx={{ textTransform: 'none' }}
+          >
+            Cancelar
+          </Button>
+          <Button
+            onClick={handleUnenrollConfirm}
+            disabled={isUnenrolling}
+            color="error"
+            variant="contained"
+            startIcon={isUnenrolling ? <CircularProgress size={16} /> : <PersonRemoveIcon />}
+            sx={{ textTransform: 'none' }}
+          >
+            {isUnenrolling ? 'Desvinculando...' : 'Desvincular'}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }
@@ -508,4 +694,3 @@ export default function ManageProgramPage() {
     </ProtectedRoute>
   );
 }
-

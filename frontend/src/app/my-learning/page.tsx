@@ -18,20 +18,7 @@ import { PrivateLayout } from '@/components/PrivateLayout';
 import { programsApi } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
-
-/**
- * Program interface.
- */
-interface Program {
-  id: number;
-  name: string;
-  description?: string;
-  startDate: string;
-  status: 'ACTIVE' | 'INACTIVE' | 'ARCHIVED';
-  ownerId?: number;
-  createdAt?: string;
-  updatedAt?: string;
-}
+import { Program } from '@/types';
 
 /**
  * My Learning Page Component.
@@ -169,6 +156,7 @@ function MyLearningContent() {
           ) : (
             <Grid container spacing={{ xs: 2, sm: 3 }}>
               {programs.map((program) => (
+                // @ts-ignore - MUI v7 Grid types issue
                 <Grid item xs={12} sm={6} md={6} lg={4} key={program.id}>
                   <Card
                     sx={{

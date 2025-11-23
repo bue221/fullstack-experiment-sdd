@@ -22,6 +22,7 @@ import { PrivateLayout } from '@/components/PrivateLayout';
 import { programsApi } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
+import { Program, ProgramStatus } from '@/types';
 
 /**
  * Program update form validation schema.
@@ -41,24 +42,10 @@ const updateProgramSchema = z.object({
       message: 'La fecha de inicio debe ser mayor que la fecha actual',
     }
   ),
-  status: z.enum(['ACTIVE', 'INACTIVE', 'ARCHIVED']).optional(),
+  status: z.enum(['ACTIVE', 'INACTIVE', 'ARCHIVED'] as [ProgramStatus, ...ProgramStatus[]]).optional(),
 });
 
 type UpdateProgramFormData = z.infer<typeof updateProgramSchema>;
-
-/**
- * Program interface.
- */
-interface Program {
-  id: number;
-  name: string;
-  description?: string;
-  startDate: string;
-  status: 'ACTIVE' | 'INACTIVE' | 'ARCHIVED';
-  ownerId?: number;
-  createdAt?: string;
-  updatedAt?: string;
-}
 
 /**
  * Edit Program Page Component.

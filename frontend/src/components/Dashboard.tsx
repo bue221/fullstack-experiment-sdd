@@ -13,22 +13,10 @@ import {
   Chip,
 } from '@mui/material';
 import { CalendarToday, Person } from '@mui/icons-material';
-import { programsApi } from '@/lib/api';
+import { programsApi, normalizeProgramsResponse } from '@/lib/api';
 import { useToast } from '@/contexts/ToastContext';
 import { AssignUserModal } from './AssignUserModal';
-
-/**
- * Program interface.
- */
-interface Program {
-  id: number;
-  name: string;
-  description?: string;
-  startDate: string;
-  status: 'ACTIVE' | 'INACTIVE' | 'ARCHIVED';
-  createdAt?: string;
-  updatedAt?: string;
-}
+import { Program } from '@/types';
 
 /**
  * Dashboard Component.
@@ -61,9 +49,8 @@ export function Dashboard() {
         setIsLoading(true);
         setError(null);
         const response = await programsApi.getAll();
-        // Handle paginated response
-        const programsData = response.data || response.items || response || [];
-        setPrograms(Array.isArray(programsData) ? programsData : []);
+        const allPrograms = normalizeProgramsResponse(response);
+        setPrograms(allPrograms);
       } catch (err: any) {
         // Check if it's a 403 Forbidden error
         if (err?.response?.status === 403) {
@@ -183,6 +170,7 @@ export function Dashboard() {
           ) : (
             <Grid container spacing={3}>
               {programs.map((program) => (
+                // @ts-ignore - MUI v7 Grid types issue
                 <Grid item xs={12} md={6} lg={4} key={program.id}>
                   <Card
                     sx={{

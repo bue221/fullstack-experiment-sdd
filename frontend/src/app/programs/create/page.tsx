@@ -22,6 +22,7 @@ import { PrivateLayout } from '@/components/PrivateLayout';
 import { programsApi } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
+import { ProgramStatus } from '@/types';
 
 /**
  * Program creation form validation schema.
@@ -41,7 +42,7 @@ const createProgramSchema = z.object({
       message: 'La fecha de inicio debe ser mayor que la fecha actual',
     }
   ),
-  status: z.enum(['ACTIVE', 'INACTIVE', 'ARCHIVED']).optional(),
+  status: z.enum(['ACTIVE', 'INACTIVE', 'ARCHIVED'] as [ProgramStatus, ...ProgramStatus[]]).optional(),
 });
 
 type CreateProgramFormData = z.infer<typeof createProgramSchema>;

@@ -27,23 +27,10 @@ import {
 } from '@mui/icons-material';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { PrivateLayout } from '@/components/PrivateLayout';
-import { programsApi } from '@/lib/api';
+import { programsApi, normalizeProgramsResponse } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
-
-/**
- * Program interface.
- */
-interface Program {
-  id: number;
-  name: string;
-  description?: string;
-  startDate: string;
-  status: 'ACTIVE' | 'INACTIVE' | 'ARCHIVED';
-  ownerId?: number;
-  createdAt?: string;
-  updatedAt?: string;
-}
+import { Program } from '@/types';
 
 /**
  * Programs Catalog Page Component.
@@ -75,8 +62,7 @@ function ProgramsContent() {
         setIsLoading(true);
         setError(null);
         const response = await programsApi.getAll();
-        const programsData = response.data || response.items || response || [];
-        const allPrograms = Array.isArray(programsData) ? programsData : [];
+        const allPrograms = normalizeProgramsResponse(response);
 
         // Backend already filters by ownership, so we just use what we receive
         setPrograms(allPrograms);
@@ -143,8 +129,7 @@ function ProgramsContent() {
       showSuccess('Programa eliminado exitosamente');
       // Refresh programs list
       const response = await programsApi.getAll();
-      const programsData = response.data || response.items || response || [];
-      const allPrograms = Array.isArray(programsData) ? programsData : [];
+      const allPrograms = normalizeProgramsResponse(response);
       // Backend already filters by ownership
       setPrograms(allPrograms);
       setFilteredPrograms(allPrograms);
@@ -154,8 +139,7 @@ function ProgramsContent() {
         showError('No tienes permisos para eliminar este programa. Solo puedes eliminar los programas que has creado.');
         // Refresh programs list to remove the unauthorized program from view
         const response = await programsApi.getAll();
-        const programsData = response.data || response.items || response || [];
-        const allPrograms = Array.isArray(programsData) ? programsData : [];
+        const allPrograms = normalizeProgramsResponse(response);
         setPrograms(allPrograms);
         setFilteredPrograms(allPrograms);
       } else {
@@ -316,6 +300,7 @@ function ProgramsContent() {
           ) : (
             <Grid container spacing={{ xs: 2, sm: 3 }}>
               {filteredPrograms.map((program) => (
+                // @ts-ignore - MUI v7 Grid types issue
                 <Grid item xs={12} sm={6} md={6} lg={4} key={program.id}>
                   <Card
                     sx={{

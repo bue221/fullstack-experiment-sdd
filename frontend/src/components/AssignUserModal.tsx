@@ -1,50 +1,38 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
+import { useToast } from "@/contexts/ToastContext";
+import { programsApi, usersApi } from "@/lib/api";
+import { User } from "@/types";
 import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  TextField,
-  Box,
-  CircularProgress,
   Alert,
-  MenuItem,
+  Autocomplete,
+  Box,
+  Button,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  TextField,
   Typography,
-  FormControl,
-  InputLabel,
-  Select,
-} from '@mui/material';
-import { usersApi, programsApi } from '@/lib/api';
-import { useToast } from '@/contexts/ToastContext';
-
-/**
- * User interface.
- */
-interface User {
-  id: number;
-  email: string;
-  fullName: string;
-  role: 'ADMIN' | 'STUDENT';
-  programId?: number | null;
-}
+} from "@mui/material";
+import { useEffect, useState, useCallback } from "react";
 
 /**
  * AssignUserModal Component.
- * 
- * Modal dialog for assigning a user to a program (course).
- * 
+ *
+ * Modal dialog for enrolling a user to a program (course).
+ *
  * Features:
- * - Lists available users
- * - Allows selecting a user from dropdown
+ * - Async search using Autocomplete with debounce (300ms)
+ * - Searches users by email or name
  * - Validates user selection
  * - Enrolls user to program via API
  * - Shows loading and error states
  * - Automatic error handling via Toast notifications
- * - Success callback on successful assignment
- * 
+ * - Success callback on successful enrollment
+ * - Option to create new user if not found
+ *
  * @param props - Component props
  */
 interface AssignUserModalProps {
@@ -52,20 +40,59 @@ interface AssignUserModalProps {
   onClose: () => void;
   onSuccess: () => void;
   programId: number | null;
+  onCreateUser?: () => void; // Callback to open create user modal
 }
 
-export function AssignUserModal({ open, onClose, onSuccess, programId }: AssignUserModalProps) {
+export function AssignUserModal({
+  open,
+  onClose,
+  onSuccess,
+  programId,
+  onCreateUser,
+}: AssignUserModalProps) {
   const [users, setUsers] = useState<User[]>([]);
-  const [selectedUserId, setSelectedUserId] = useState<number | ''>('');
-  const [searchEmail, setSearchEmail] = useState<string>('');
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [searchInput, setSearchInput] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const { showSuccess, showError } = useToast();
 
   /**
-   * Search users by email when searchEmail changes.
-   * Uses debounce to avoid too many API calls.
+   * Search users with debounce (300ms).
+   * Uses searchUsers API which searches both email and name.
+   */
+  const searchUsers = useCallback(async (query: string) => {
+    if (!query || query.trim().length < 2) {
+      setUsers([]);
+      return;
+    }
+
+    try {
+      setIsLoading(true);
+      setError(null);
+      const usersData = await usersApi.searchUsers(query.trim(), 10);
+      setUsers(Array.isArray(usersData) ? usersData : []);
+    } catch (err: any) {
+      // Check if it's a 403 Forbidden error
+      if (err?.response?.status === 403) {
+        setError(
+          "No tienes permisos para buscar usuarios. Solo puedes asignar usuarios a tus propios programas."
+        );
+      } else {
+        setError(
+          "Error al buscar usuarios. Por favor, verifica tu conexión e intenta nuevamente."
+        );
+      }
+      console.error("Error searching users:", err);
+      setUsers([]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  /**
+   * Debounced search effect (300ms).
    */
   useEffect(() => {
     if (!open || !programId) {
@@ -74,52 +101,32 @@ export function AssignUserModal({ open, onClose, onSuccess, programId }: AssignU
 
     // Reset when modal closes
     if (!open) {
-      setSelectedUserId('');
+      setSelectedUser(null);
       setUsers([]);
-      setSearchEmail('');
+      setSearchInput("");
       setError(null);
       return;
     }
 
-    // Debounce search
+    // Debounce search with 300ms delay
     const timeoutId = setTimeout(() => {
-      if (searchEmail.trim().length >= 2) {
-        const searchUsers = async () => {
-          try {
-            setIsLoading(true);
-            setError(null);
-            const usersData = await usersApi.searchByEmail(searchEmail.trim());
-            setUsers(Array.isArray(usersData) ? usersData : []);
-          } catch (err: any) {
-            // Check if it's a 403 Forbidden error
-            if (err?.response?.status === 403) {
-              setError('No tienes permisos para buscar usuarios. Solo puedes asignar usuarios a tus propios programas. El programa debe ser de tu propiedad.');
-            } else {
-              setError('Error al buscar usuarios. Por favor, verifica tu conexión e intenta nuevamente.');
-            }
-            console.error('Error searching users:', err);
-          } finally {
-            setIsLoading(false);
-          }
-        };
-
-        searchUsers();
-      } else if (searchEmail.trim().length === 0) {
-        // Clear results when search is empty
+      if (searchInput.trim().length >= 2) {
+        searchUsers(searchInput);
+      } else {
         setUsers([]);
       }
-    }, 500); // 500ms debounce
+    }, 300);
 
     return () => clearTimeout(timeoutId);
-  }, [open, programId, searchEmail]);
+  }, [open, programId, searchInput, searchUsers]);
 
   /**
    * Handle form submission.
    * Enrolls selected user to the program.
    */
   const handleSubmit = async () => {
-    if (!selectedUserId || !programId) {
-      setError('Por favor, seleccione un usuario');
+    if (!selectedUser || !programId) {
+      setError("Por favor, seleccione un usuario");
       return;
     }
 
@@ -127,23 +134,34 @@ export function AssignUserModal({ open, onClose, onSuccess, programId }: AssignU
       setIsSubmitting(true);
       setError(null);
 
-      await programsApi.enrollUser(programId, selectedUserId as number);
+      await programsApi.enrollUser(programId, selectedUser.id);
 
       // Show success toast
-      showSuccess('Usuario asignado exitosamente al programa');
-      
+      showSuccess("Usuario matriculado exitosamente al programa");
+
+      // Reset form
+      setSelectedUser(null);
+      setSearchInput("");
+      setUsers([]);
+
       // Call success callback
       onSuccess();
     } catch (err: any) {
       // Check if it's a 403 Forbidden error
       if (err?.response?.status === 403) {
-        setError('No tienes permisos para asignar usuarios a este programa. Solo puedes gestionar los programas que has creado.');
-        showError('No tienes permisos para asignar usuarios a este programa.');
+        setError(
+          "No tienes permisos para asignar usuarios a este programa. Solo puedes gestionar los programas que has creado."
+        );
+        showError("No tienes permisos para asignar usuarios a este programa.");
+      } else if (err?.response?.status === 409) {
+        setError("El usuario ya está matriculado en este programa.");
+        showError("El usuario ya está matriculado en este programa.");
       } else {
-        // Error is already handled by apiClient interceptor (Toast notification)
-        setError('Error al asignar el usuario al programa. Por favor, intenta nuevamente.');
+        setError(
+          "Error al matricular el usuario al programa. Por favor, intenta nuevamente."
+        );
       }
-      console.error('Error enrolling user:', err);
+      console.error("Error enrolling user:", err);
     } finally {
       setIsSubmitting(false);
     }
@@ -155,23 +173,13 @@ export function AssignUserModal({ open, onClose, onSuccess, programId }: AssignU
    */
   const handleClose = () => {
     if (!isSubmitting) {
-      setSelectedUserId('');
-      setSearchEmail('');
+      setSelectedUser(null);
+      setSearchInput("");
       setUsers([]);
       setError(null);
       onClose();
     }
   };
-
-  /**
-   * Filter users that are not already enrolled in this program.
-   * For simplicity, we show all users - the API will handle conflicts.
-   */
-  const availableUsers = users.filter((user) => {
-    // Optionally filter users already enrolled in this program
-    // For now, show all users - API will handle duplicate enrollment
-    return true;
-  });
 
   return (
     <Dialog
@@ -183,129 +191,181 @@ export function AssignUserModal({ open, onClose, onSuccess, programId }: AssignU
       PaperProps={{
         sx: {
           m: { xs: 2, sm: 3 },
-          width: { xs: 'calc(100% - 32px)', sm: 'auto' },
-          maxWidth: { xs: 'calc(100% - 32px)', sm: '600px' },
+          width: { xs: "calc(100% - 32px)", sm: "auto" },
+          maxWidth: { xs: "calc(100% - 32px)", sm: "600px" },
         },
       }}
     >
-      <DialogTitle sx={{ fontSize: { xs: '1.125rem', sm: '1.25rem' }, pb: { xs: 1, sm: 2 } }}>
-        Asignar Usuario al Curso
+      <DialogTitle
+        sx={{
+          fontSize: { xs: "1.125rem", sm: "1.25rem" },
+          pb: { xs: 1, sm: 2 },
+        }}
+      >
+        Matricular Estudiante
       </DialogTitle>
-      
+
       <DialogContent sx={{ px: { xs: 2, sm: 3 } }}>
         <Box sx={{ pt: { xs: 1, sm: 2 } }}>
-          {isLoading ? (
-            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', py: 4 }}>
-              <CircularProgress />
-            </Box>
-          ) : error && !isSubmitting ? (
+          {error && !isSubmitting && (
             <Alert severity="error" sx={{ mb: 2 }}>
               {error}
             </Alert>
-          ) : (
-            <>
-              <Typography 
-                variant="body2" 
-                color="text.secondary" 
-                sx={{ 
-                  mb: { xs: 2, sm: 3 },
-                  fontSize: { xs: '0.8125rem', sm: '0.875rem' },
-                }}
-              >
-                Busque un usuario por email para asignarlo a este curso.
-              </Typography>
+          )}
 
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{
+              mb: { xs: 2, sm: 3 },
+              fontSize: { xs: "0.8125rem", sm: "0.875rem" },
+            }}
+          >
+            Busque un usuario por email o nombre para matricularlo en este curso.
+          </Typography>
+
+          <Autocomplete
+            fullWidth
+            options={users}
+            getOptionLabel={(option) =>
+              typeof option === "string"
+                ? option
+                : `${option.fullName} (${option.email})`
+            }
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            value={selectedUser}
+            onChange={(_, newValue) => {
+              setSelectedUser(newValue);
+              setError(null);
+            }}
+            inputValue={searchInput}
+            onInputChange={(_, newInputValue) => {
+              setSearchInput(newInputValue);
+            }}
+            loading={isLoading}
+            disabled={isSubmitting}
+            filterOptions={(x) => x} // Disable client-side filtering, we use server-side
+            noOptionsText={
+              searchInput.trim().length < 2
+                ? "Ingrese al menos 2 caracteres para buscar"
+                : isLoading
+                ? "Buscando..."
+                : "No se encontraron usuarios"
+            }
+            renderInput={(params) => (
               <TextField
-                fullWidth
-                label="Buscar por email"
-                value={searchEmail}
-                onChange={(e) => setSearchEmail(e.target.value)}
-                placeholder="ejemplo@email.com"
-                disabled={isSubmitting}
-                sx={{ 
-                  mb: 2,
-                  '& .MuiInputBase-root': {
-                    fontSize: { xs: '0.875rem', sm: '1rem' },
+                {...params}
+                label="Buscar usuario"
+                placeholder="email o nombre"
+                helperText={
+                  searchInput.trim().length < 2
+                    ? "Ingrese al menos 2 caracteres para buscar"
+                    : undefined
+                }
+                InputProps={{
+                  ...params.InputProps,
+                  endAdornment: (
+                    <>
+                      {isLoading ? (
+                        <CircularProgress color="inherit" size={20} />
+                      ) : null}
+                      {params.InputProps.endAdornment}
+                    </>
+                  ),
+                }}
+                sx={{
+                  "& .MuiInputBase-root": {
+                    fontSize: { xs: "0.875rem", sm: "1rem" },
                   },
                 }}
-                helperText="Ingrese al menos 2 caracteres para buscar"
               />
-
-              {searchEmail.trim().length >= 2 && (
-                <FormControl fullWidth sx={{ mb: 2 }}>
-                  <InputLabel id="user-select-label">Usuario</InputLabel>
-                  <Select
-                    labelId="user-select-label"
-                    id="user-select"
-                    value={selectedUserId}
-                    label="Usuario"
-                    onChange={(e) => setSelectedUserId(e.target.value as number | '')}
-                    disabled={isSubmitting || isLoading}
+            )}
+            renderOption={(props, option) => (
+              <Box component="li" {...props} key={option.id}>
+                <Box>
+                  <Typography variant="body1" sx={{ fontWeight: 500 }}>
+                    {option.fullName}
+                  </Typography>
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ fontSize: "0.8125rem" }}
                   >
-                    {availableUsers.length === 0 ? (
-                      <MenuItem disabled value="">
-                        {isLoading ? 'Buscando...' : 'No se encontraron usuarios'}
-                      </MenuItem>
-                    ) : (
-                      availableUsers.map((user) => (
-                        <MenuItem key={user.id} value={user.id}>
-                          {user.fullName} ({user.email}) - {user.role}
-                        </MenuItem>
-                      ))
-                    )}
-                  </Select>
-                </FormControl>
-              )}
+                    {option.email} - {option.role}
+                  </Typography>
+                </Box>
+              </Box>
+            )}
+            sx={{ mb: 2 }}
+          />
 
-              {searchEmail.trim().length < 2 && (
-                <Alert severity="info">
-                  Ingrese al menos 2 caracteres en el campo de búsqueda para encontrar usuarios.
-                </Alert>
-              )}
-
-              {searchEmail.trim().length >= 2 && availableUsers.length === 0 && !isLoading && (
-                <Alert severity="info">
-                  No se encontraron usuarios con ese email.
-                </Alert>
-              )}
-            </>
-          )}
+          {searchInput.trim().length >= 2 &&
+            users.length === 0 &&
+            !isLoading &&
+            !error && (
+              <Alert severity="info" sx={{ mb: 2 }}>
+                No se encontraron usuarios con ese criterio de búsqueda.{" "}
+                {onCreateUser && (
+                  <>
+                    ¿No existe?{" "}
+                    <Button
+                      size="small"
+                      onClick={() => {
+                        handleClose();
+                        onCreateUser();
+                      }}
+                      sx={{ textTransform: "none", p: 0, minWidth: "auto" }}
+                    >
+                      Crear nuevo usuario
+                    </Button>
+                  </>
+                )}
+              </Alert>
+            )}
         </Box>
       </DialogContent>
 
-      <DialogActions sx={{ 
-        px: { xs: 2, sm: 3 }, 
-        pb: { xs: 2, sm: 3 },
-        flexDirection: { xs: 'column-reverse', sm: 'row' },
-        gap: { xs: 1, sm: 0 },
-      }}>
+      <DialogActions
+        sx={{
+          px: { xs: 2, sm: 3 },
+          pb: { xs: 2, sm: 3 },
+          flexDirection: { xs: "column-reverse", sm: "row" },
+          gap: { xs: 1, sm: 0 },
+        }}
+      >
         <Button
           onClick={handleClose}
           disabled={isSubmitting}
           color="inherit"
           fullWidth={false}
-          sx={{ 
-            width: { xs: '100%', sm: 'auto' },
+          sx={{
+            width: { xs: "100%", sm: "auto" },
             order: { xs: 2, sm: 1 },
+            textTransform: "none",
           }}
         >
           Cancelar
         </Button>
         <Button
           onClick={handleSubmit}
-          disabled={!selectedUserId || isSubmitting || isLoading || searchEmail.trim().length < 2}
+          disabled={
+            !selectedUser ||
+            isSubmitting ||
+            isLoading ||
+            searchInput.trim().length < 2
+          }
           variant="contained"
           startIcon={isSubmitting ? <CircularProgress size={16} /> : null}
           fullWidth={false}
-          sx={{ 
-            width: { xs: '100%', sm: 'auto' },
+          sx={{
+            width: { xs: "100%", sm: "auto" },
             order: { xs: 1, sm: 2 },
+            textTransform: "none",
           }}
         >
-          {isSubmitting ? 'Asignando...' : 'Asignar'}
+          {isSubmitting ? "Matriculando..." : "Matricular"}
         </Button>
       </DialogActions>
     </Dialog>
   );
 }
-
