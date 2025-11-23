@@ -24,19 +24,22 @@ import {
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CreateProgramDto } from './dto/create-program.dto';
+import { EnrollUserDto } from './dto/enroll-user.dto';
 import { QueryProgramsDto } from './dto/query-programs.dto';
 import { UpdateProgramDto } from './dto/update-program.dto';
 import { ProgramsService } from './programs.service';
 
 /**
  * Programs Controller.
- * Handles program management endpoints with CRUD operations.
+ * Handles program management endpoints with CRUD operations, enrollment, and filtering.
  * 
  * Security Rules:
  * - All endpoints require JWT authentication
  * 
  * Endpoints:
- * - GET /programs - List all programs with pagination
+ * - GET /programs - List all programs with pagination and filtering (status, name)
+ * - POST /programs/:id/enroll - Enroll a user to a program
+ * - GET /programs/:id/users - Get all users enrolled in a program
  * - GET /programs/:id - Get program by ID
  * - POST /programs - Create program
  * - PUT /programs/:id - Update program (full update)
@@ -53,22 +56,28 @@ export class ProgramsController {
   constructor(private readonly programsService: ProgramsService) { }
 
   /**
-   * Get all programs with pagination.
+   * Get all programs with pagination and advanced filtering.
    * Requires valid JWT token in Authorization header.
+   * 
+   * Supports filtering by:
+   * - status: Filter by program status (ACTIVE, INACTIVE, ARCHIVED)
+   * - name: Filter by program name (case-insensitive partial match)
    */
   @Get()
   @ApiOperation({
-    summary: 'Get all programs',
-    description: 'Retrieves a paginated list of programs. Requires valid JWT authentication.',
+    summary: 'Get all programs with filtering',
+    description: 'Retrieves a paginated and filtered list of programs. Supports filtering by status and name. Requires valid JWT authentication.',
   })
   @ApiQuery({ name: 'page', required: false, type: Number, description: 'Page number (default: 1)' })
   @ApiQuery({ name: 'limit', required: false, type: Number, description: 'Items per page (default: 10)' })
+  @ApiQuery({ name: 'status', required: false, enum: ['ACTIVE', 'INACTIVE', 'ARCHIVED'], description: 'Filter by program status' })
+  @ApiQuery({ name: 'name', required: false, type: String, description: 'Filter by program name (case-insensitive partial match)' })
   @ApiResponse({
     status: 200,
     description: 'Programs retrieved successfully',
     schema: {
       example: {
-        items: [
+        data: [
           {
             id: 1,
             name: 'Full Stack Development Bootcamp',
@@ -79,10 +88,11 @@ export class ProgramsController {
             updatedAt: '2024-01-01T00:00:00.000Z',
           },
         ],
-        total: 1,
-        page: 1,
-        limit: 10,
-        totalPages: 1,
+        meta: {
+          total: 50,
+          page: 1,
+          lastPage: 5,
+        },
       },
     },
   })
@@ -91,8 +101,117 @@ export class ProgramsController {
     description: 'Unauthorized - Invalid or missing JWT token',
   })
   async findAll(@Query() queryDto: QueryProgramsDto) {
-    this.logger.log(`Fetching programs with pagination: page=${queryDto.page}, limit=${queryDto.limit}`);
+    this.logger.log(`Fetching programs with pagination: page=${queryDto.page}, limit=${queryDto.limit}, filters: ${JSON.stringify({ status: queryDto.status, name: queryDto.name })}`);
     return this.programsService.findAll(queryDto);
+  }
+
+  /**
+   * Enroll a user to a program.
+   * Requires valid JWT token in Authorization header.
+   * Validates that the user exists and is not already enrolled.
+   * 
+   * IMPORTANT: This route must be defined before the generic :id route to avoid routing conflicts.
+   */
+  @Post(':id/enroll')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Enroll a user to a program',
+    description: 'Enrolls a user to a program by ID. Validates that both the program and user exist, and that the user is not already enrolled. Requires valid JWT authentication.',
+  })
+  @ApiParam({ name: 'id', type: Number, description: 'Program ID' })
+  @ApiResponse({
+    status: 200,
+    description: 'User enrolled successfully',
+    schema: {
+      example: {
+        id: 1,
+        fullName: 'John Doe',
+        email: 'john.doe@example.com',
+        role: 'STUDENT',
+        programId: 1,
+        program: {
+          id: 1,
+          name: 'Full Stack Development Bootcamp',
+          description: 'Intensive bootcamp covering frontend and backend technologies',
+          startDate: '2024-06-01T00:00:00.000Z',
+          status: 'ACTIVE',
+        },
+        createdAt: '2024-01-01T00:00:00.000Z',
+        updatedAt: '2024-01-01T00:00:00.000Z',
+      },
+    },
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad request - Validation error',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - Invalid or missing JWT token',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Program or user not found',
+  })
+  @ApiResponse({
+    status: 409,
+    description: 'Conflict - User is already enrolled in the program',
+  })
+  async enrollUser(
+    @Param('id', ParseIntPipe) programId: number,
+    @Body() enrollUserDto: EnrollUserDto,
+  ) {
+    this.logger.log(`Enrolling user ${enrollUserDto.userId} to program ${programId}`);
+    return this.programsService.enrollUser(programId, enrollUserDto);
+  }
+
+  /**
+   * Get all users enrolled in a program.
+   * Requires valid JWT token in Authorization header.
+   * 
+   * IMPORTANT: This route must be defined before the generic :id route to avoid routing conflicts.
+   */
+  @Get(':id/users')
+  @ApiOperation({
+    summary: 'Get users enrolled in a program',
+    description: 'Retrieves a list of all users enrolled in a specific program. Requires valid JWT authentication.',
+  })
+  @ApiParam({ name: 'id', type: Number, description: 'Program ID' })
+  @ApiResponse({
+    status: 200,
+    description: 'Users retrieved successfully',
+    schema: {
+      example: [
+        {
+          id: 1,
+          fullName: 'John Doe',
+          email: 'john.doe@example.com',
+          role: 'STUDENT',
+          programId: 1,
+          program: {
+            id: 1,
+            name: 'Full Stack Development Bootcamp',
+            description: 'Intensive bootcamp covering frontend and backend technologies',
+            startDate: '2024-06-01T00:00:00.000Z',
+            status: 'ACTIVE',
+          },
+          createdAt: '2024-01-01T00:00:00.000Z',
+          updatedAt: '2024-01-01T00:00:00.000Z',
+        },
+      ],
+    },
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - Invalid or missing JWT token',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Program not found',
+  })
+  async getUsersByProgram(@Param('id', ParseIntPipe) id: number) {
+    this.logger.log(`Fetching users for program ${id}`);
+    return this.programsService.getUsersByProgram(id);
   }
 
   /**

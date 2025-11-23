@@ -1,9 +1,14 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsInt, IsOptional, Min } from 'class-validator';
+import { IsEnum, IsInt, IsOptional, IsString, Min } from 'class-validator';
+import { ProgramStatus } from '../../generated/prisma/enums';
 
 /**
- * Data Transfer Object for querying programs with pagination.
+ * Data Transfer Object for querying programs with pagination and filtering.
+ * 
+ * Supports advanced filtering by:
+ * - status: Filter by program status (ACTIVE, INACTIVE, ARCHIVED)
+ * - name: Filter by program name (case-insensitive partial match)
  */
 export class QueryProgramsDto {
   @ApiPropertyOptional({
@@ -31,5 +36,23 @@ export class QueryProgramsDto {
   @IsInt({ message: 'Limit must be an integer' })
   @Min(1, { message: 'Limit must be at least 1' })
   limit?: number = 10;
+
+  @ApiPropertyOptional({
+    description: 'Filter by program status',
+    enum: ProgramStatus,
+    example: ProgramStatus.ACTIVE,
+  })
+  @IsOptional()
+  @IsEnum(ProgramStatus, { message: 'Status must be one of: ACTIVE, INACTIVE, ARCHIVED' })
+  status?: ProgramStatus;
+
+  @ApiPropertyOptional({
+    description: 'Filter by program name (case-insensitive partial match)',
+    example: 'React',
+    type: String,
+  })
+  @IsOptional()
+  @IsString({ message: 'Name must be a string' })
+  name?: string;
 }
 
