@@ -51,7 +51,7 @@ serverless/
 .lambda/
 
 # Archivos de lock alternativos (si no se usan)
-package-lock.json
+# package-lock.json - Keep for reproducible builds
 yarn.lock
 pnpm-lock.yaml
 
