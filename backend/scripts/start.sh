@@ -27,20 +27,30 @@ waitForDatabase() {
   echo "✅ Database is ready!"
 }
 
+generatePrismaClient() {
+  echo "🔧 Generating Prisma client..."
+  node_modules/.bin/prisma generate
+  echo "✅ Prisma client generated!"
+}
+
 runMigrations() {
   echo "📦 Running database migrations..."
-  npx prisma migrate deploy
+  node_modules/.bin/prisma migrate deploy
   echo "✅ Migrations completed!"
 }
 
 runSeed() {
   echo "🌱 Running database seed..."
-  npm run prisma:seed
-  echo "✅ Seed completed!"
+  if npm run prisma:seed; then
+    echo "✅ Seed completed!"
+  else
+    echo "⚠️  Seed failed or data already exists, continuing..."
+  fi
 }
 
 setupDatabaseUrl
 waitForDatabase
+generatePrismaClient
 runMigrations
 
 if [ "${SKIP_SEED:-false}" != "true" ]; then
@@ -50,5 +60,5 @@ else
 fi
 
 echo "🎯 Starting NestJS application..."
-exec node dist/main.js
+exec node dist/src/main.js
 

@@ -32,10 +32,13 @@ COPY --from=builder --chown=nestjs:nodejs /app/node_modules ./node_modules
 COPY --from=builder --chown=nestjs:nodejs /app/dist ./dist
 COPY --from=builder --chown=nestjs:nodejs /app/package*.json ./
 COPY --from=builder --chown=nestjs:nodejs /app/prisma ./prisma
+COPY --from=builder --chown=nestjs:nodejs /app/prisma.config.js ./prisma.config.js
 COPY --from=builder --chown=nestjs:nodejs /app/generated ./generated
 COPY --from=builder --chown=nestjs:nodejs /app/scripts ./scripts
 
-RUN chmod +x ./scripts/start.sh
+RUN mkdir -p ./src/generated && \
+    chown -R nestjs:nodejs ./src && \
+    chmod +x ./scripts/start.sh
 
 USER nestjs
 
