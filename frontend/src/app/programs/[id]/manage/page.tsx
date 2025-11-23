@@ -34,15 +34,13 @@ import {
   PersonRemove as PersonRemoveIcon,
   Warning as WarningIcon,
 } from '@mui/icons-material';
-import { ProtectedLayout } from '@/components/ProtectedLayout';
-import { Loading } from '@/components/Loading';
-import { Error } from '@/components/Error';
-import { programsApi } from '@/lib/api';
+import { ProtectedLayout, Loading, Error } from '@/components';
+import { getProgramById, getUsersByProgram, unenrollUser } from '@/features/programs/api/programs.service';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
-import { AssignUserModal } from '@/components/AssignUserModal';
-import { CreateUserModal } from '@/components/CreateUserModal';
-import { Program, User } from '@/types';
+import { AssignUserModal, CreateUserModal } from '@/features/users';
+import type { Program } from '@/features/programs/types';
+import type { User } from '@/features/users/types';
 import { formatDate, getStatusColor } from '@/utils';
 
 /**
@@ -89,7 +87,7 @@ function ManageProgramContent() {
         setIsLoading(true);
         setForbidden(false);
 
-        const programData = await programsApi.getById(programId);
+        const programData = await getProgramById(programId);
         setProgram(programData);
 
         // Validate ownership for ADMIN users
@@ -100,10 +98,11 @@ function ManageProgramContent() {
 
         // Fetch enrolled students
         await fetchStudents();
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error('Error fetching program:', err);
+        const error = err as { response?: { status?: number }; message?: string };
         // Check if it's a 403 Forbidden error from backend
-        if (err?.response?.status === 403 || (err instanceof Error && err.message.includes('403'))) {
+        if (error?.response?.status === 403 || (err instanceof Error && (err as Error).message.includes('403'))) {
           setForbidden(true);
         } else {
           showError('Error al cargar el programa');
@@ -124,12 +123,13 @@ function ManageProgramContent() {
   const fetchStudents = async () => {
     try {
       setIsLoadingStudents(true);
-      const users = await programsApi.getUsersByProgram(programId);
+      const users = await getUsersByProgram(programId);
       setStudents(Array.isArray(users) ? users : []);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error fetching students:', err);
+      const error = err as { response?: { status?: number } };
       // Check if it's a 403 Forbidden error from backend
-      if (err?.response?.status === 403) {
+      if (error?.response?.status === 403) {
         setForbidden(true);
         // Don't show error toast, redirect will handle it
       } else {
@@ -208,7 +208,7 @@ function ManageProgramContent() {
 
     try {
       setIsUnenrolling(true);
-      await programsApi.unenrollUser(programId, selectedStudent.id);
+      await unenrollUser(programId, selectedStudent.id);
 
       // Show success message
       showSuccess('Estudiante desvinculado exitosamente del programa');
@@ -219,10 +219,11 @@ function ManageProgramContent() {
 
       // Refresh students list
       fetchStudents();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error unenrolling user:', err);
+      const error = err as { response?: { status?: number } };
       // Check if it's a 403 Forbidden error from backend
-      if (err?.response?.status === 403) {
+      if (error?.response?.status === 403) {
         showError('No tienes permisos para desvincular usuarios de este programa.');
       } else {
         showError('Error al desvincular el estudiante. Por favor, intenta nuevamente.');

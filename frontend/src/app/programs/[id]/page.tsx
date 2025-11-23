@@ -71,12 +71,13 @@ function ProgramDetailContent() {
         }
 
         // For STUDENT users, backend validates enrollment
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error('Error fetching program:', err);
+        const error = err as { response?: { status?: number }; message?: string };
         // Check if it's a 403 Forbidden error
-        if (err?.response?.status === 403 || (err instanceof Error && err.message.includes('403'))) {
+        if (error?.response?.status === 403 || (err instanceof Error && (err as Error).message.includes('403'))) {
           setForbidden(true);
-        } else if (err?.response?.status === 404) {
+        } else if (error?.response?.status === 404) {
           setError('Programa no encontrado');
         } else {
           showError('Error al cargar el programa');

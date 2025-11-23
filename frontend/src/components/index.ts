@@ -1,12 +1,13 @@
 /**
- * Components barrel export.
+ * Components - Public API.
  * 
- * Centralized exports for all reusable components.
+ * Re-exports shared components for backward compatibility.
  */
 
-export { ProtectedRoute } from './ProtectedRoute';
-export { ProtectedLayout } from './ProtectedLayout';
-export { PrivateLayout } from './PrivateLayout';
-export { Loading } from './Loading';
-export { Error } from './Error';
+// UI Components
+export { Loading } from './ui/Loading';
+export { Error } from './ui/Error';
 
+// Layout Components
+export { ProtectedLayout } from './layout/ProtectedLayout';
+export { PrivateLayout } from './layout/PrivateLayout';

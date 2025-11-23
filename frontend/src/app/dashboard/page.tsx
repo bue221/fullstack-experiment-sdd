@@ -11,13 +11,9 @@ import {
   Fab,
 } from '@mui/material';
 import { Add as AddIcon, School as SchoolIcon, People as PeopleIcon } from '@mui/icons-material';
-import { ProtectedLayout } from '@/components/ProtectedLayout';
-import { Loading } from '@/components/Loading';
-import { Error } from '@/components/Error';
-import { programsApi, normalizeProgramsResponse } from '@/lib/api';
+import { ProtectedLayout, Loading, Error } from '@/components';
+import { usePrograms } from '@/features/programs';
 import { useAuth } from '@/contexts/AuthContext';
-import { useToast } from '@/contexts/ToastContext';
-import { Program } from '@/types';
 
 /**
  * Dashboard Page Component.
@@ -32,10 +28,7 @@ import { Program } from '@/types';
 function DashboardContent() {
   const router = useRouter();
   const { user, isLoading: authLoading } = useAuth();
-  const { showError } = useToast();
-  const [programs, setPrograms] = useState<Program[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
+  const { programs, isLoading, error } = usePrograms();
 
   /**
    * Redirect STUDENT users to /my-learning.
@@ -45,45 +38,6 @@ function DashboardContent() {
       router.replace('/my-learning');
     }
   }, [user, authLoading, router]);
-
-  /**
-   * Fetch programs on component mount.
-   * Filters by ownership for ADMIN users.
-   * Only runs for ADMIN users.
-   */
-  useEffect(() => {
-    // Don't fetch if user is not ADMIN
-    if (!user || user.role !== 'ADMIN') {
-      return;
-    }
-
-    const fetchPrograms = async () => {
-      try {
-        setIsLoading(true);
-        setError(null);
-        const response = await programsApi.getAll();
-        const allPrograms = normalizeProgramsResponse(response);
-
-        // Backend already filters by ownership for ADMIN users
-        setPrograms(allPrograms);
-      } catch (err: any) {
-        // Check if it's a 403 Forbidden error
-        if (err?.response?.status === 403) {
-          setError('No tienes permisos para ver programas. Por favor, contacta al administrador.');
-          showError('No tienes permisos para acceder a esta sección.');
-        } else {
-          const errorMessage = err instanceof Error ? err.message : 'Error al cargar los programas';
-          setError(errorMessage);
-          showError(errorMessage);
-        }
-        console.error('Error fetching programs:', err);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchPrograms();
-  }, [user, showError]);
 
   // Don't render content for STUDENT users (will redirect)
   if (!authLoading && user && user.role === 'STUDENT') {

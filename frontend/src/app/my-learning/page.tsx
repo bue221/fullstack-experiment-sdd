@@ -111,15 +111,21 @@ function MyLearningContent() {
             setTotalPages(1);
             setTotalItems(0);
           }
-        } catch (err: any) {
+        } catch (err: unknown) {
           console.error('Error fetching enrolled program:', err);
-          if (err?.response?.status === 403 || err?.response?.status === 404) {
+          const error = err as { response?: { status?: number }; message?: string };
+          if (error?.response?.status === 403 || error?.response?.status === 404) {
             setError('No tienes un curso asignado actualmente. Contacta a un administrador para ser asignado a un programa.');
             setPrograms([]);
             setTotalPages(1);
             setTotalItems(0);
           } else {
-            const errorMessage = err instanceof Error ? err.message : 'Error al cargar tu curso asignado';
+            let errorMessage = 'Error al cargar tu curso asignado';
+            if (err instanceof Error) {
+              errorMessage = (err as Error).message;
+            } else if (error?.message) {
+              errorMessage = error.message;
+            }
             setError(errorMessage);
             showError(errorMessage);
           }
@@ -174,20 +180,26 @@ function MyLearningContent() {
         setPrograms(programsList);
         
         if (paginatedResponse.meta) {
-          setTotalPages(paginatedResponse.meta.lastPage || paginatedResponse.meta.totalPages || 1);
+          setTotalPages(paginatedResponse.meta.totalPages || 1);
           setTotalItems(paginatedResponse.meta.total || 0);
         } else {
           setTotalPages(1);
           setTotalItems(programsList.length);
         }
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error fetching programs:', err);
+      const error = err as { response?: { status?: number }; message?: string };
       // Check if it's a 403 Forbidden error
-      if (err?.response?.status === 403) {
+      if (error?.response?.status === 403) {
         setError('No tienes permisos para ver cursos. Por favor, contacta al administrador.');
       } else {
-        const errorMessage = err instanceof Error ? err.message : 'Error al cargar los cursos';
+        let errorMessage = 'Error al cargar los cursos';
+        if (err instanceof Error) {
+          errorMessage = (err as Error).message;
+        } else if (error?.message) {
+          errorMessage = error.message;
+        }
         setError(errorMessage);
         showError(errorMessage);
       }

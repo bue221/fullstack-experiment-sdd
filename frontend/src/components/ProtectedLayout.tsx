@@ -1,8 +1,8 @@
 'use client';
 
 import React, { ReactNode } from 'react';
-import { ProtectedRoute } from './ProtectedRoute';
-import { PrivateLayout } from './PrivateLayout';
+import { ProtectedRoute } from '@/features/auth';
+import { PrivateLayout } from './layout/PrivateLayout';
 
 /**
  * ProtectedLayout component.
