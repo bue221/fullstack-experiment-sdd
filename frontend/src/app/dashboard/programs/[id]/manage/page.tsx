@@ -5,7 +5,6 @@ import { useRouter, useParams } from "next/navigation";
 import {
   Box,
   Typography,
-  Grid,
   Paper,
   Button,
   Chip,
@@ -81,11 +80,15 @@ function ManageProgramContent() {
         await fetchStudents();
       } catch (err: unknown) {
         console.error("Error fetching program:", err);
+        
         const isForbidden =
-          (err && typeof err === "object" && "response" in err && 
-           typeof err.response === "object" && err.response !== null &&
-           "status" in err.response && err.response.status === 403) ||
-          (err instanceof Error && err.message.includes("403"));
+          err &&
+          typeof err === "object" &&
+          "response" in err &&
+          typeof err.response === "object" &&
+          err.response !== null &&
+          "status" in err.response &&
+          err.response.status === 403;
         
         if (isForbidden) {
           setForbidden(true);
@@ -107,9 +110,18 @@ function ManageProgramContent() {
       setIsLoadingStudents(true);
       const users = await getUsersByProgram(programId);
       setStudents(Array.isArray(users) ? users : []);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Error fetching students:", err);
-      if (err?.response?.status === 403) {
+      const isForbidden =
+        err &&
+        typeof err === "object" &&
+        "response" in err &&
+        typeof err.response === "object" &&
+        err.response !== null &&
+        "status" in err.response &&
+        err.response.status === 403;
+
+      if (isForbidden) {
         setForbidden(true);
       } else {
         showError("Error al cargar los estudiantes");
@@ -167,9 +179,18 @@ function ManageProgramContent() {
       setSelectedStudent(null);
 
       fetchStudents();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Error unenrolling user:", err);
-      if (err?.response?.status === 403) {
+      const isForbidden =
+        err &&
+        typeof err === "object" &&
+        "response" in err &&
+        typeof err.response === "object" &&
+        err.response !== null &&
+        "status" in err.response &&
+        err.response.status === 403;
+
+      if (isForbidden) {
         showError(
           "No tienes permisos para desvincular usuarios de este programa."
         );
@@ -278,8 +299,14 @@ function ManageProgramContent() {
         </Box>
       </Box>
 
-      <Grid container spacing={{ xs: 2, sm: 3 }}>
-        <Grid item xs={12} md={4}>
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: { xs: "1fr", md: "1fr 2fr" },
+          gap: { xs: 2, sm: 3 },
+        }}
+      >
+        <Box>
           <Paper elevation={2} sx={{ p: { xs: 2, sm: 3 }, height: "100%" }}>
             <Typography
               variant="h6"
@@ -385,9 +412,9 @@ function ManageProgramContent() {
               </Box>
             </Box>
           </Paper>
-        </Grid>
+        </Box>
 
-        <Grid item xs={12} md={8}>
+        <Box>
           <Paper elevation={2} sx={{ p: { xs: 2, sm: 3 } }}>
             <Box
               sx={{
@@ -584,8 +611,8 @@ function ManageProgramContent() {
               </TableContainer>
             )}
           </Paper>
-        </Grid>
-      </Grid>
+        </Box>
+      </Box>
 
       <AssignUserModal
         open={assignUserModalOpen}

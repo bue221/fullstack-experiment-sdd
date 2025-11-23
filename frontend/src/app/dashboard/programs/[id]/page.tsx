@@ -9,7 +9,6 @@ import {
   CardContent,
   Chip,
   Button,
-  Grid,
   Divider,
 } from "@mui/material";
 import {
@@ -51,14 +50,30 @@ function ProgramDetailContent() {
           setForbidden(true);
           return;
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error("Error fetching program:", err);
-        if (
-          err?.response?.status === 403 ||
-          (err instanceof Error && err.message.includes("403"))
-        ) {
+        
+        const isForbidden =
+          err &&
+          typeof err === "object" &&
+          "response" in err &&
+          typeof err.response === "object" &&
+          err.response !== null &&
+          "status" in err.response &&
+          err.response.status === 403;
+        
+        const isNotFound =
+          err &&
+          typeof err === "object" &&
+          "response" in err &&
+          typeof err.response === "object" &&
+          err.response !== null &&
+          "status" in err.response &&
+          err.response.status === 404;
+        
+        if (isForbidden) {
           setForbidden(true);
-        } else if (err?.response?.status === 404) {
+        } else if (isNotFound) {
           setError("Programa no encontrado");
         } else {
           showError("Error al cargar el programa");
@@ -211,8 +226,8 @@ function ProgramDetailContent() {
         </Box>
       </Box>
 
-      <Grid container spacing={{ xs: 2, sm: 3 }}>
-        <Grid item xs={12}>
+      <Box sx={{ display: "flex", flexDirection: "column", gap: { xs: 2, sm: 3 } }}>
+        <Box>
           <Card>
             <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
               <Box
@@ -348,8 +363,8 @@ function ProgramDetailContent() {
               </Box>
             </CardContent>
           </Card>
-        </Grid>
-      </Grid>
+        </Box>
+      </Box>
     </Box>
   );
 }

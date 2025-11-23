@@ -6,7 +6,6 @@ import {
   Typography,
   TextField,
   MenuItem,
-  Grid,
   Card,
   CardContent,
   CardActions,
@@ -238,47 +237,50 @@ export function UserList() {
           </Button>
         </Box>
 
-        <Grid container spacing={2} sx={{ mb: 3 }}>
-          <Grid item xs={12} sm={6} md={4}>
-            <TextField
-              fullWidth
-              placeholder="Buscar por nombre o email..."
-              value={searchQuery}
-              onChange={handleSearchChange}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon />
-                  </InputAdornment>
-                ),
-              }}
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(3, 1fr)" },
+            gap: 2,
+            mb: 3,
+          }}
+        >
+          <TextField
+            fullWidth
+            placeholder="Buscar por nombre o email..."
+            value={searchQuery}
+            onChange={handleSearchChange}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon />
+                </InputAdornment>
+              ),
+            }}
+            sx={{
+              "& .MuiInputBase-root": {
+                fontSize: { xs: "0.875rem", sm: "1rem" },
+              },
+            }}
+          />
+          <FormControl fullWidth>
+            <InputLabel id="role-filter-label">Filtrar por rol</InputLabel>
+            <Select
+              labelId="role-filter-label"
+              id="role-filter"
+              value={roleFilter}
+              label="Filtrar por rol"
+              onChange={handleRoleFilterChange}
               sx={{
-                "& .MuiInputBase-root": {
-                  fontSize: { xs: "0.875rem", sm: "1rem" },
-                },
+                fontSize: { xs: "0.875rem", sm: "1rem" },
               }}
-            />
-          </Grid>
-          <Grid item xs={12} sm={6} md={4}>
-            <FormControl fullWidth>
-              <InputLabel id="role-filter-label">Filtrar por rol</InputLabel>
-              <Select
-                labelId="role-filter-label"
-                id="role-filter"
-                value={roleFilter}
-                label="Filtrar por rol"
-                onChange={handleRoleFilterChange}
-                sx={{
-                  fontSize: { xs: "0.875rem", sm: "1rem" },
-                }}
-              >
-                <MenuItem value="">Todos</MenuItem>
-                <MenuItem value="ADMIN">Administrador</MenuItem>
-                <MenuItem value="STUDENT">Estudiante</MenuItem>
-              </Select>
-            </FormControl>
-          </Grid>
-        </Grid>
+            >
+              <MenuItem value="">Todos</MenuItem>
+              <MenuItem value="ADMIN">Administrador</MenuItem>
+              <MenuItem value="STUDENT">Estudiante</MenuItem>
+            </Select>
+          </FormControl>
+        </Box>
       </Box>
 
       {isLoading && <Loading message="Cargando usuarios..." />}

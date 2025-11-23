@@ -7,7 +7,6 @@ import {
   Typography,
   TextField,
   MenuItem,
-  Grid,
   Card,
   CardContent,
   CardActions,
@@ -215,9 +214,19 @@ export function ProgramList() {
                 : "No se encontraron programas con los filtros aplicados."}
             </Alert>
           ) : (
-            <Grid container spacing={{ xs: 2, sm: 3 }}>
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: {
+                  xs: "1fr",
+                  sm: "repeat(2, 1fr)",
+                  lg: "repeat(3, 1fr)",
+                },
+                gap: { xs: 2, sm: 3 },
+              }}
+            >
               {filteredPrograms.map((program) => (
-                <Grid item xs={12} sm={6} md={6} lg={4} key={program.id}>
+                <Box key={program.id}>
                   <Card
                     sx={{
                       height: "100%",
@@ -354,9 +363,9 @@ export function ProgramList() {
                       )}
                     </CardActions>
                   </Card>
-                </Grid>
+                </Box>
               ))}
-            </Grid>
+            </Box>
           )}
         </>
       )}

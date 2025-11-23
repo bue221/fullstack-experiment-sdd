@@ -17,14 +17,15 @@ export function FeatureCard({ feature, index }: FeatureCardProps) {
       whileHover={{
         y: -12,
         scale: 1.02,
+        transition: { duration: 0.3, ease: "easeOut" },
       }}
       whileTap={{ scale: 0.98 }}
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{
-        hover: { duration: 0.3, ease: "easeOut" },
-        initial: { delay: index * 0.1, duration: 0.5 },
+        delay: index * 0.1,
+        duration: 0.5,
       }}
       style={{ display: "flex" }}
     >
