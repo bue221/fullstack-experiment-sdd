@@ -1,4 +1,8 @@
 jest.mock('../prisma/prisma.service');
+jest.mock('bcrypt', () => ({
+  hash: jest.fn(),
+  compare: jest.fn(),
+}));
 
 import { Test, TestingModule } from '@nestjs/testing';
 import { JwtService } from '@nestjs/jwt';
@@ -50,6 +54,8 @@ describe('AuthService', () => {
   };
 
   beforeEach(async () => {
+    jest.clearAllMocks();
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AuthService,
@@ -76,6 +82,7 @@ describe('AuthService', () => {
 
   afterEach(() => {
     jest.clearAllMocks();
+    jest.restoreAllMocks();
   });
 
   describe('validateUser', () => {
@@ -84,7 +91,7 @@ describe('AuthService', () => {
         ...mockUser,
         enrollments: [],
       });
-      jest.spyOn(bcrypt, 'compare').mockResolvedValue(true as never);
+      (bcrypt.compare as jest.Mock).mockResolvedValue(true);
 
       const result = await service.validateUser('test@example.com', 'password123');
 
@@ -104,6 +111,7 @@ describe('AuthService', () => {
 
     it('should return null when user does not exist', async () => {
       mockPrismaService.user.findUnique.mockResolvedValue(null);
+      (bcrypt.compare as jest.Mock).mockClear();
 
       const result = await service.validateUser('nonexistent@example.com', 'password123');
 
@@ -116,7 +124,7 @@ describe('AuthService', () => {
         ...mockUser,
         enrollments: [],
       });
-      jest.spyOn(bcrypt, 'compare').mockResolvedValue(false as never);
+      (bcrypt.compare as jest.Mock).mockResolvedValue(false);
 
       const result = await service.validateUser('test@example.com', 'wrongPassword');
 

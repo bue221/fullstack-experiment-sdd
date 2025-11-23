@@ -43,19 +43,33 @@ describe('JwtAuthGuard', () => {
 
   describe('canActivate', () => {
     it('should return true for public routes', async () => {
-      const context = createMockContext(undefined, true);
+      const handler = () => {};
+      const handlerClass = class {};
+      const context = {
+        getHandler: () => handler,
+        getClass: () => handlerClass,
+      } as ExecutionContext;
+
+      mockReflector.getAllAndOverride.mockReturnValue(true);
 
       const result = await guard.canActivate(context);
 
       expect(mockReflector.getAllAndOverride).toHaveBeenCalledWith('isPublic', [
-        context.getHandler(),
-        context.getClass(),
+        handler,
+        handlerClass,
       ]);
       expect(result).toBe(true);
     });
 
     it('should call parent canActivate for protected routes', async () => {
-      const context = createMockContext(undefined, false);
+      const handler = () => {};
+      const handlerClass = class {};
+      const context = {
+        getHandler: () => handler,
+        getClass: () => handlerClass,
+      } as ExecutionContext;
+
+      mockReflector.getAllAndOverride.mockReturnValue(false);
       const parentCanActivate = jest.spyOn(Object.getPrototypeOf(JwtAuthGuard.prototype), 'canActivate');
 
       parentCanActivate.mockResolvedValue(true);
@@ -63,8 +77,8 @@ describe('JwtAuthGuard', () => {
       await guard.canActivate(context);
 
       expect(mockReflector.getAllAndOverride).toHaveBeenCalledWith('isPublic', [
-        context.getHandler(),
-        context.getClass(),
+        handler,
+        handlerClass,
       ]);
 
       parentCanActivate.mockRestore();

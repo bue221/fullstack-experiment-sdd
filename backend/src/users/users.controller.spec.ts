@@ -119,10 +119,10 @@ describe('UsersController', () => {
       expect(result).toEqual(mockUser);
     });
 
-    it('should throw ForbiddenException when STUDENT tries to access other user', () => {
+    it('should throw ForbiddenException when STUDENT tries to access other user', async () => {
       const currentUser = { id: 1, role: UserRole.STUDENT, email: 'student@example.com' };
 
-      expect(() => controller.findOne(999, currentUser)).toThrow(ForbiddenException);
+      await expect(controller.findOne(999, currentUser)).rejects.toThrow(ForbiddenException);
       expect(usersService.findOne).not.toHaveBeenCalled();
     });
   });
@@ -167,8 +167,8 @@ describe('UsersController', () => {
       expect(result).toEqual(mockUsers);
     });
 
-    it('should throw BadRequestException when email is missing', () => {
-      expect(() => controller.searchByEmail('', undefined)).toThrow(BadRequestException);
+    it('should throw BadRequestException when email is missing', async () => {
+      await expect(controller.searchByEmail('', undefined)).rejects.toThrow(BadRequestException);
       expect(usersService.searchByEmail).not.toHaveBeenCalled();
     });
 

@@ -1,4 +1,8 @@
 jest.mock('../prisma/prisma.service');
+jest.mock('bcrypt', () => ({
+  hash: jest.fn(),
+  compare: jest.fn(),
+}));
 
 import { Test, TestingModule } from '@nestjs/testing';
 import {
@@ -52,6 +56,8 @@ describe('UsersService', () => {
   };
 
   beforeEach(async () => {
+    jest.clearAllMocks();
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         UsersService,
@@ -68,6 +74,7 @@ describe('UsersService', () => {
 
   afterEach(() => {
     jest.clearAllMocks();
+    jest.restoreAllMocks();
   });
 
   describe('create', () => {
@@ -86,7 +93,7 @@ describe('UsersService', () => {
         fullName: createUserDto.fullName,
         role: createUserDto.role,
       });
-      jest.spyOn(bcrypt, 'hash').mockResolvedValue('hashedPassword' as never);
+      (bcrypt.hash as jest.Mock).mockResolvedValue('hashedPassword');
 
       const result = await service.create(createUserDto);
 
@@ -238,7 +245,7 @@ describe('UsersService', () => {
       };
       mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
       mockPrismaService.user.update.mockResolvedValue(mockUserWithoutPassword);
-      jest.spyOn(bcrypt, 'hash').mockResolvedValue('newHashedPassword' as never);
+      (bcrypt.hash as jest.Mock).mockResolvedValue('newHashedPassword');
 
       await service.update(1, updateWithPassword);
 
