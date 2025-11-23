@@ -17,7 +17,7 @@ npm run docs:postman:server
 
 O con una URL personalizada:
 ```bash
-API_URL=http://localhost:3001 npm run docs:postman:server
+API_URL=http://localhost:4001 npm run docs:postman:server
 ```
 
 ### Opción 2: Desde el código fuente
@@ -49,7 +49,7 @@ Después de importar la colección, configura las variables de entorno en Postma
 
 1. Crea un nuevo entorno o usa el existente
 2. Agrega las siguientes variables:
-   - `API_BASE_URL`: `http://localhost:3001` (o la URL de tu servidor)
+   - `API_BASE_URL`: `http://localhost:4001` (o la URL de tu servidor)
    - `TOKEN`: Tu JWT token (se actualizará automáticamente después del login)
 
 Puedes usar el archivo `env.example.json` como referencia para la estructura de variables de entorno.

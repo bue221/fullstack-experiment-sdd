@@ -49,11 +49,11 @@ JWT_SECRET=your-super-secret-jwt-key-change-in-production
 JWT_EXPIRES_IN=24h
 
 # Server
-PORT=3001
+PORT=4001
 NODE_ENV=development
 
 # CORS
-FRONTEND_URL=http://localhost:3000
+FRONTEND_URL=http://localhost:4000
 ```
 
 ### 3. Configurar Base de Datos
@@ -247,8 +247,8 @@ query {
 
 Cuando el servidor esté corriendo, accede a:
 
-- **Swagger UI**: `http://localhost:3001/api`
-- **GraphQL Playground**: `http://localhost:3001/graphql`
+- **Swagger UI**: `http://localhost:4001/api`
+- **GraphQL Playground**: `http://localhost:4001/graphql`
 
 ## 🐳 Docker
 

@@ -79,12 +79,15 @@ function ManageProgramContent() {
         }
 
         await fetchStudents();
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error("Error fetching program:", err);
-        if (
-          err?.response?.status === 403 ||
-          (err instanceof Error && err.message.includes("403"))
-        ) {
+        const isForbidden =
+          (err && typeof err === "object" && "response" in err && 
+           typeof err.response === "object" && err.response !== null &&
+           "status" in err.response && err.response.status === 403) ||
+          (err instanceof Error && err.message.includes("403"));
+        
+        if (isForbidden) {
           setForbidden(true);
         } else {
           showError("Error al cargar el programa");

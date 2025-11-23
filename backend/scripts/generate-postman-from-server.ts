@@ -88,9 +88,9 @@ async function generatePostmanCollectionFromServer() {
         if (error instanceof Error) {
             console.error('Error message:', error.message);
             if (error.message.includes('ECONNREFUSED') || error.message.includes('Failed to fetch')) {
-                console.error('\n💡 Tip: Make sure the server is running on http://localhost:3001');
+                console.error('\n💡 Tip: Make sure the server is running on http://localhost:4001');
                 console.error('   Or set API_URL environment variable to your server URL');
-                console.error('   Example: API_URL=http://localhost:3001 npm run docs:postman:server');
+                console.error('   Example: API_URL=http://localhost:4001 npm run docs:postman:server');
             }
         }
         process.exit(1);

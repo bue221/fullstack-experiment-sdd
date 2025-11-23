@@ -35,7 +35,7 @@ async function generatePostmanCollection() {
         },
         'JWT-auth',
       )
-      .addServer('http://localhost:3001', 'Local development server')
+      .addServer('http://localhost:4001', 'Local development server')
       .build();
 
     const document = SwaggerModule.createDocument(app, config);

@@ -13,7 +13,7 @@ async function bootstrap() {
 
   // CORS configuration
   app.enableCors({
-    origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+    origin: process.env.FRONTEND_URL || 'http://localhost:4000',
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
@@ -52,7 +52,7 @@ async function bootstrap() {
       },
       'JWT-auth', // This name here is important for matching up with @ApiBearerAuth() in your controller!
     )
-    .addServer('http://localhost:3001', 'Local development server')
+    .addServer('http://localhost:4001', 'Local development server')
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
@@ -64,7 +64,7 @@ async function bootstrap() {
     },
   });
 
-  const port = process.env.PORT || 3001;
+  const port = process.env.PORT || 4001;
   await app.listen(port);
 
   logger.log(`Application is running on: http://localhost:${port}`);

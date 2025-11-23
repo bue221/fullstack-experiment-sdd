@@ -33,7 +33,7 @@ Crea un archivo `.env.local` en la raíz de `frontend/`:
 
 ```env
 # API Backend URL
-NEXT_PUBLIC_API_URL=http://localhost:3001
+NEXT_PUBLIC_API_URL=http://localhost:4001
 ```
 
 ### 3. Iniciar servidor de desarrollo
@@ -42,7 +42,7 @@ NEXT_PUBLIC_API_URL=http://localhost:3001
 npm run dev
 ```
 
-La aplicación estará disponible en `http://localhost:3000`
+La aplicación estará disponible en `http://localhost:4000`
 
 ## 🎯 Scripts Disponibles
 
@@ -147,7 +147,7 @@ El proyecto está organizado por **features**, siguiendo el patrón Feature-Slic
 
 ```env
 # URL del backend API
-NEXT_PUBLIC_API_URL=http://localhost:3001
+NEXT_PUBLIC_API_URL=http://localhost:4001
 ```
 
 **Nota**: Variables que comienzan con `NEXT_PUBLIC_` son accesibles en el cliente.
