@@ -21,7 +21,6 @@ export const generatePassword = (length: number = 12, includeSymbols: boolean = 
 
   let password = '';
 
-  // Ensure at least one character from each required category
   password += PASSWORD_CHARS.UPPERCASE.charAt(Math.floor(Math.random() * PASSWORD_CHARS.UPPERCASE.length));
   password += PASSWORD_CHARS.LOWERCASE.charAt(Math.floor(Math.random() * PASSWORD_CHARS.LOWERCASE.length));
   password += PASSWORD_CHARS.NUMBERS.charAt(Math.floor(Math.random() * PASSWORD_CHARS.NUMBERS.length));
@@ -30,12 +29,9 @@ export const generatePassword = (length: number = 12, includeSymbols: boolean = 
     password += PASSWORD_CHARS.SYMBOLS.charAt(Math.floor(Math.random() * PASSWORD_CHARS.SYMBOLS.length));
   }
 
-  // Fill the rest randomly
   for (let i = password.length; i < length; i++) {
     password += charset.charAt(Math.floor(Math.random() * charset.length));
   }
 
-  // Shuffle the password to avoid predictable pattern
   return password.split('').sort(() => Math.random() - 0.5).join('');
 };
-

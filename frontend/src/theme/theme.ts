@@ -1,20 +1,11 @@
 import { createTheme, ThemeOptions } from '@mui/material/styles';
 import { blackPalette } from './colors';
 
-/**
- * Custom Theme Configuration for Material UI
- * 
- * This theme provides a design system based on black/gray palette with:
- * - Custom color palette using black/gray scale
- * - Typography using Roboto/Inter fonts
- * - Component overrides for consistent styling
- * - Optimized for Server Side Rendering (SSR)
- * - Light mode optimized for readability
- */
+
 const themeOptions: ThemeOptions = {
   palette: {
     mode: 'light',
-    // Primary color: using darker shades for primary actions
+    
     primary: {
       50: blackPalette[50],
       100: blackPalette[100],
@@ -26,12 +17,12 @@ const themeOptions: ThemeOptions = {
       700: blackPalette[700],
       800: blackPalette[800],
       900: blackPalette[900],
-      main: blackPalette[950], // Pure black for primary actions
+      main: blackPalette[950], 
       light: blackPalette[300],
       dark: blackPalette[800],
       contrastText: '#ffffff',
     },
-    // Secondary color: using medium gray shades
+    
     secondary: {
       50: blackPalette[50],
       100: blackPalette[100],
@@ -43,12 +34,12 @@ const themeOptions: ThemeOptions = {
       700: blackPalette[700],
       800: blackPalette[800],
       900: blackPalette[900],
-      main: blackPalette[600], // Medium gray for secondary actions
+      main: blackPalette[600], 
       light: blackPalette[400],
       dark: blackPalette[800],
       contrastText: '#ffffff',
     },
-    // Error: using darker shades for errors (still within black palette)
+    
     error: {
       50: '#fef2f2',
       100: '#fee2e2',
@@ -60,12 +51,12 @@ const themeOptions: ThemeOptions = {
       700: '#b91c1c',
       800: '#991b1b',
       900: '#7f1d1d',
-      main: '#dc2626', // Red for errors (complementary to black)
+      main: '#dc2626', 
       light: '#f87171',
       dark: '#991b1b',
       contrastText: '#ffffff',
     },
-    // Warning: using amber/yellow tones
+    
     warning: {
       50: '#fffbeb',
       100: '#fef3c7',
@@ -82,7 +73,7 @@ const themeOptions: ThemeOptions = {
       dark: '#92400e',
       contrastText: '#ffffff',
     },
-    // Info: using blue tones (subtle, not too vibrant)
+    
     info: {
       50: '#f0f9ff',
       100: '#e0f2fe',
@@ -99,7 +90,7 @@ const themeOptions: ThemeOptions = {
       dark: '#075985',
       contrastText: '#ffffff',
     },
-    // Success: using green tones
+    
     success: {
       50: '#f0fdf4',
       100: '#dcfce7',
@@ -116,25 +107,25 @@ const themeOptions: ThemeOptions = {
       dark: '#166534',
       contrastText: '#ffffff',
     },
-    // Background colors using light shades from black palette
+    
     background: {
-      default: blackPalette[50], // Very light gray for page background
-      paper: '#ffffff', // White for cards and paper components
+      default: blackPalette[50], 
+      paper: '#ffffff', 
     },
-    // Text colors using dark shades for better contrast (WCAG AA compliant)
+    
     text: {
-      primary: blackPalette[950], // Pure black for primary text (21:1 contrast on white)
-      secondary: blackPalette[800], // Darker gray for secondary text (7.5:1 contrast on white - WCAG AAA)
-      disabled: blackPalette[400], // Light gray for disabled text
+      primary: blackPalette[950], 
+      secondary: blackPalette[800], 
+      disabled: blackPalette[400], 
     },
-    // Divider color
-    divider: blackPalette[200], // Light gray for dividers
-    // Action colors with improved contrast
+    
+    divider: blackPalette[200], 
+    
     action: {
-      active: blackPalette[800], // Darker for better visibility
+      active: blackPalette[800], 
       hover: blackPalette[100],
       selected: blackPalette[200],
-      disabled: blackPalette[400], // Lighter gray for better disabled state visibility
+      disabled: blackPalette[400], 
       disabledBackground: blackPalette[100],
     },
   },
@@ -148,7 +139,7 @@ const themeOptions: ThemeOptions = {
       'Arial',
       'sans-serif',
     ].join(','),
-    // Responsive font sizes
+    
     htmlFontSize: 16,
     h1: {
       fontWeight: 700,
@@ -168,18 +159,18 @@ const themeOptions: ThemeOptions = {
     },
     h5: {
       fontWeight: 600,
-      color: blackPalette[950], // Pure black for better contrast
+      color: blackPalette[950], 
     },
     h6: {
       fontWeight: 600,
-      color: blackPalette[950], // Pure black for better contrast
+      color: blackPalette[950], 
     },
     body1: {
-      color: blackPalette[950], // Pure black for better contrast (WCAG AAA)
+      color: blackPalette[950], 
       lineHeight: 1.6,
     },
     body2: {
-      color: blackPalette[800], // Darker gray for better contrast (WCAG AA)
+      color: blackPalette[800], 
       lineHeight: 1.6,
     },
     button: {
@@ -273,18 +264,18 @@ const themeOptions: ThemeOptions = {
         root: {
           '& .MuiOutlinedInput-root': {
             '&:hover fieldset': {
-              borderColor: blackPalette[600], // Darker border on hover for better visibility
+              borderColor: blackPalette[600], 
             },
             '&.Mui-focused fieldset': {
               borderColor: blackPalette[950],
               borderWidth: '2px',
             },
             '& .MuiInputBase-input': {
-              color: blackPalette[950], // Ensure text is black for maximum contrast
+              color: blackPalette[950], 
             },
           },
           '& .MuiInputLabel-root': {
-            color: blackPalette[700], // Darker label for better contrast
+            color: blackPalette[700], 
             '&.Mui-focused': {
               color: blackPalette[950],
             },
@@ -298,7 +289,7 @@ const themeOptions: ThemeOptions = {
           fontWeight: 500,
           '&.MuiChip-colorDefault': {
             backgroundColor: blackPalette[200],
-            color: blackPalette[950], // Black text on light gray for better contrast
+            color: blackPalette[950], 
           },
         },
       },
@@ -324,11 +315,11 @@ const themeOptions: ThemeOptions = {
       styleOverrides: {
         root: {
           '&:hover': {
-            backgroundColor: blackPalette[100], // Slightly darker for better hover visibility
+            backgroundColor: blackPalette[100], 
           },
           '&.Mui-selected': {
-            backgroundColor: blackPalette[200], // Darker background for selected state
-            color: blackPalette[950], // Black text for maximum contrast
+            backgroundColor: blackPalette[200], 
+            color: blackPalette[950], 
             '&:hover': {
               backgroundColor: blackPalette[300],
             },
@@ -403,28 +394,23 @@ const themeOptions: ThemeOptions = {
   },
 };
 
-/**
- * Main theme export
- */
+
 export const theme = createTheme(themeOptions);
 
-/**
- * Dark theme variant (optional, if needed in the future)
- * Can be used for dark mode toggle
- */
+
 export const darkTheme = createTheme({
   ...themeOptions,
   palette: {
     ...themeOptions.palette,
     mode: 'dark',
     background: {
-      default: blackPalette[950], // Pure black for dark mode
-      paper: blackPalette[900], // Very dark gray for cards
+      default: blackPalette[950], 
+      paper: blackPalette[900], 
     },
     text: {
-      primary: blackPalette[50], // Very light gray for primary text
-      secondary: blackPalette[300], // Light gray for secondary text
-      disabled: blackPalette[600], // Medium gray for disabled text
+      primary: blackPalette[50], 
+      secondary: blackPalette[300], 
+      disabled: blackPalette[600], 
     },
     divider: blackPalette[800],
     action: {

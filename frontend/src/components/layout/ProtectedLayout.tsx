@@ -4,32 +4,3 @@ import { ProtectedRoute } from "@/features/auth";
 import { ReactNode } from "react";
 import { PrivateLayout } from "./PrivateLayout";
 
-/**
- * ProtectedLayout component.
- *
- * Wrapper component that combines ProtectedRoute and PrivateLayout.
- * Provides a consistent structure for all protected pages.
- *
- * Features:
- * - Authentication protection via ProtectedRoute
- * - Consistent layout via PrivateLayout
- * - Centralized loading and error handling
- *
- * Usage:
- * <ProtectedLayout>
- *   <YourPageContent />
- * </ProtectedLayout>
- *
- * @param children - React children components to protect and layout
- */
-interface ProtectedLayoutProps {
-  children: ReactNode;
-}
-
-export function ProtectedLayout({ children }: ProtectedLayoutProps) {
-  return (
-    <ProtectedRoute>
-      <PrivateLayout>{children}</PrivateLayout>
-    </ProtectedRoute>
-  );
-}

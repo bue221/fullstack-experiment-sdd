@@ -1,4 +1,3 @@
-
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const isValidEmail = (email: string): boolean => {
@@ -42,7 +41,6 @@ export const validateFutureDate = (dateString: string): { isValid: boolean; erro
     const date = new Date(dateString);
     const now = new Date();
 
-    // Set time to 00:00:00 for date-only comparison
     date.setHours(0, 0, 0, 0);
     now.setHours(0, 0, 0, 0);
 
@@ -61,4 +59,3 @@ export const validateFutureDate = (dateString: string): { isValid: boolean; erro
     };
   }
 };
-

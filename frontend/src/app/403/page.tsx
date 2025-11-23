@@ -5,12 +5,6 @@ import { useRouter } from 'next/navigation';
 import { Box, Typography, Button, Container, Alert } from '@mui/material';
 import { Lock as LockIcon, Home as HomeIcon, ArrowBack as ArrowBackIcon } from '@mui/icons-material';
 
-/**
- * 403 Forbidden Page Component.
- * 
- * Custom 403 error page for access denied scenarios.
- * Critical for ownership logic where admins can only access their own resources.
- */
 export default function ForbiddenPage() {
   const router = useRouter();
 
@@ -112,4 +106,3 @@ export default function ForbiddenPage() {
     </Container>
   );
 }
-

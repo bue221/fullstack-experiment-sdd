@@ -4,7 +4,6 @@ export const formatDate = (dateString: string | Date | undefined | null): string
   try {
     const date = typeof dateString === 'string' ? new Date(dateString) : dateString;
 
-    // Check if date is valid
     if (isNaN(date.getTime())) {
       return typeof dateString === 'string' ? dateString : 'Fecha inválida';
     }
@@ -60,4 +59,3 @@ export const formatDateTime = (dateString: string | Date | undefined | null): st
     return typeof dateString === 'string' ? dateString : 'Fecha inválida';
   }
 };
-

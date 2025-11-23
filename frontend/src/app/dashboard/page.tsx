@@ -15,51 +15,36 @@ import { ProtectedLayout, Loading, Error } from '@/components';
 import { usePrograms } from '@/features/programs';
 import { useAuth } from '@/contexts/AuthContext';
 
-/**
- * Dashboard Page Component.
- * 
- * Displays:
- * - Metrics cards: "Mis Programas Activos", "Total Estudiantes Inscritos"
- * - Quick action: FAB button to create new program
- * 
- * Only accessible for ADMIN users. STUDENT users are redirected to /my-learning.
- * Only shows programs where ownerId === currentUser.id for ADMIN users.
- */
+
 function DashboardContent() {
   const router = useRouter();
   const { user, isLoading: authLoading } = useAuth();
   const { programs, isLoading, error } = usePrograms();
 
-  /**
-   * Redirect STUDENT users to /my-learning.
-   */
+  
   useEffect(() => {
     if (!authLoading && user && user.role === 'STUDENT') {
       router.replace('/my-learning');
     }
   }, [user, authLoading, router]);
 
-  // Don't render content for STUDENT users (will redirect)
+  
   if (!authLoading && user && user.role === 'STUDENT') {
     return null;
   }
 
-  // Don't render content if not ADMIN
+  
   if (!authLoading && user && user.role !== 'ADMIN') {
     return null;
   }
 
-  /**
-   * Calculate metrics.
-   */
+  
   const activePrograms = programs.filter((p) => p.status === 'ACTIVE').length;
-  // Note: Total students would require fetching users for each program
-  // For MVP, we'll show a placeholder or fetch this separately
-  const totalStudents = 0; // TODO: Implement when user enrollment data is available
+  
+  
+  const totalStudents = 0; 
 
-  /**
-   * Handle create program FAB click.
-   */
+  
   const handleCreateProgram = () => {
     router.push('/programs/create');
   };
@@ -214,9 +199,7 @@ function DashboardContent() {
   );
 }
 
-/**
- * Dashboard Page with Route Protection and Layout.
- */
+
 export default function DashboardPage() {
   return (
     <ProtectedLayout>

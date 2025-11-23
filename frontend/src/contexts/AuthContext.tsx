@@ -1,12 +1,9 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { authApi } from '@/lib/api';
+import { authApi } from '@/lib/api/index';
 import { User, UserWithProgram } from '@/types';
 
-/**
- * Authentication context interface.
- */
 interface AuthContextType {
   user: UserWithProgram | null;
   isLoading: boolean;
@@ -16,39 +13,15 @@ interface AuthContextType {
   error: string | null;
 }
 
-/**
- * Create authentication context.
- */
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-/**
- * AuthProvider component.
- * Manages authentication state and provides auth methods to children.
- * 
- * Features:
- * - Persistent session using localStorage
- * - Automatic token validation on mount
- * - Login/logout functionality
- * - Error handling
- * 
- * @param children - React children components
- */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserWithProgram | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  /**
-   * Check if user is authenticated.
-   * Validates token exists in localStorage.
-   */
   const isAuthenticated = !!user;
 
-  /**
-   * Initialize authentication state from localStorage.
-   * Called on component mount to restore session.
-   * Validates token by fetching user profile.
-   */
   useEffect(() => {
     const initializeAuth = async () => {
       try {
@@ -57,7 +30,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         if (token) {
           try {
-            // Validate token by fetching user profile
             const userData = await authApi.getCurrentUser();
             const userWithoutPassword: UserWithProgram = {
               id: userData.id,
@@ -68,10 +40,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               program: userData.program,
             };
             setUser(userWithoutPassword);
-            // Update localStorage with fresh user data
             localStorage.setItem('user', JSON.stringify(userWithoutPassword));
           } catch (error) {
-            // Token is invalid, clear auth data
             console.error('Error validating token:', error);
             localStorage.removeItem('access_token');
             localStorage.removeItem('user');
@@ -79,7 +49,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       } catch (error) {
         console.error('Error initializing auth:', error);
-        // Clear invalid data
         localStorage.removeItem('access_token');
         localStorage.removeItem('user');
       } finally {
@@ -90,25 +59,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     initializeAuth();
   }, []);
 
-  /**
-   * Login user with email and password.
-   * 
-   * @param email - User email
-   * @param password - User password
-   * @throws Error if login fails
-   */
   const login = async (email: string, password: string): Promise<void> => {
     try {
       setError(null);
       setIsLoading(true);
 
-      // Call login API
       const response = await authApi.login(email, password);
 
-      // Store token in localStorage
       localStorage.setItem('access_token', response.access_token);
 
-      // Fetch user profile using the token
       try {
         const userData = await authApi.getCurrentUser();
         const userWithoutPassword: UserWithProgram = {
@@ -120,18 +79,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           program: userData.program || null,
         };
 
-        // Store user in localStorage
         localStorage.setItem('user', JSON.stringify(userWithoutPassword));
         setUser(userWithoutPassword);
       } catch (fetchError) {
         console.error('Error fetching user profile:', fetchError);
-        // Fallback to JWT payload if /auth/me fails
         try {
           const payload = JSON.parse(atob(response.access_token.split('.')[1]));
           const userData: UserWithProgram = {
             id: payload.sub,
             email: payload.email,
-            fullName: '', // Not in JWT payload
+            fullName: '',
             role: payload.role,
           };
           localStorage.setItem('user', JSON.stringify(userData));
@@ -151,10 +108,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  /**
-   * Logout user.
-   * Clears authentication state and localStorage.
-   */
   const logout = (): void => {
     localStorage.removeItem('access_token');
     localStorage.removeItem('user');
@@ -174,12 +127,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-/**
- * Custom hook to access authentication context.
- * 
- * @returns AuthContextType
- * @throws Error if used outside AuthProvider
- */
 export function useAuth(): AuthContextType {
   const context = useContext(AuthContext);
   if (context === undefined) {
@@ -187,4 +134,3 @@ export function useAuth(): AuthContextType {
   }
   return context;
 }
-

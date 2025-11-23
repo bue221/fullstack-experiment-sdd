@@ -1,0 +1,26 @@
+# Cursor Rules - General Guidelines
+
+## Code Quality and Style
+
+### Self-Documenting Code
+- **NO COMMENTS**: The code must be self-explanatory and auto-documenting
+- Use descriptive variable names, function names, and type names
+- Break down complex logic into smaller, well-named functions
+- Prefer clear code structure over comments
+- If code needs explanation, refactor it to be clearer instead of adding comments
+- The only exception is JSDoc for public APIs when absolutely necessary for tooling
+
+### Code Clarity Principles
+- Write code that reads like prose
+- Use meaningful names that express intent
+- Extract complex expressions into named variables
+- Use TypeScript types to document data structures
+- Let the code structure communicate the flow
+
+### When Code is Not Self-Explanatory
+- Refactor the code to make it clearer
+- Break down complex functions into smaller ones
+- Use better naming conventions
+- Improve type definitions
+- Restructure the code flow
+
