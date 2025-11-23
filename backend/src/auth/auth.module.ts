@@ -1,7 +1,8 @@
 import { Module } from '@nestjs/common';
-import { JwtModule } from '@nestjs/jwt';
+import { JwtModule, JwtModuleOptions } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import type { SignOptions } from 'jsonwebtoken';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { LocalStrategy } from './strategies/local.strategy';
@@ -30,12 +31,28 @@ import jwtConfig from '../config/jwt.config';
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: async (configService: ConfigService) => ({
-        secret: configService.get<string>('jwt.secret'),
-        signOptions: {
-          expiresIn: configService.get<string>('jwt.expiresIn'),
-        },
-      }),
+      useFactory: async (configService: ConfigService): Promise<JwtModuleOptions> => {
+        const secret = configService.get<string>('jwt.secret');
+        const expiresIn = configService.get<string>('jwt.expiresIn');
+
+        // Validate that required configuration values are present
+        if (!secret) {
+          throw new Error('JWT_SECRET is required but not configured');
+        }
+
+        if (!expiresIn) {
+          throw new Error('JWT_EXPIRES_IN is required but not configured');
+        }
+
+        const signOptions: SignOptions = {
+          expiresIn: expiresIn as SignOptions['expiresIn'],
+        };
+
+        return {
+          secret,
+          signOptions,
+        };
+      },
     }),
   ],
   controllers: [AuthController],

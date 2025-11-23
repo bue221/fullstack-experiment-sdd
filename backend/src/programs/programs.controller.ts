@@ -1,7 +1,7 @@
-import { Controller, Get, UseGuards, Logger } from '@nestjs/common';
+import { Controller, Get, UseGuards, Logger, Request } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ProgramsService } from './programs.service';
-import { Request } from 'express';
+import type { Request as ExpressRequest } from 'express';
 
 /**
  * Programs Controller (Example Protected Route).
@@ -48,7 +48,7 @@ export class ProgramsController {
    * ]
    */
   @Get()
-  async findAll(@Request() req) {
+  async findAll(@Request() req: ExpressRequest & { user: any }) {
     this.logger.log(`Fetching programs for user: ${req.user.email}`);
     return this.programsService.findAll();
   }

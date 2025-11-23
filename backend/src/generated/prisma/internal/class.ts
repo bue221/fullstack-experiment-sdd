@@ -20,7 +20,7 @@ const config: runtime.GetPrismaClientConfig = {
   "clientVersion": "7.0.0",
   "engineVersion": "0c19ccc313cf9911a90d99d2ac2eb0280c76c513",
   "activeProvider": "postgresql",
-  "inlineSchema": "// This is your Prisma schema file,\n// learn more about it in the docs: https://pris.ly/d/prisma-schema\n\ngenerator client {\n  provider = \"prisma-client\"\n  output   = \"./generated\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n}\n\nenum ProgramStatus {\n  ACTIVE\n  INACTIVE\n  ARCHIVED\n}\n\nenum UserRole {\n  ADMIN\n  STUDENT\n}\n\nmodel Program {\n  id          Int           @id @default(autoincrement())\n  name        String\n  description String?\n  startDate   DateTime\n  status      ProgramStatus\n  createdAt   DateTime      @default(now())\n  updatedAt   DateTime      @updatedAt\n  users       User[]\n\n  @@map(\"programs\")\n}\n\nmodel User {\n  id        Int      @id @default(autoincrement())\n  fullName  String\n  email     String   @unique\n  password  String\n  role      UserRole\n  programId Int?\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n  program   Program? @relation(fields: [programId], references: [id], onDelete: SetNull)\n\n  @@map(\"users\")\n}\n",
+  "inlineSchema": "// This is your Prisma schema file,\n// learn more about it in the docs: https://pris.ly/d/prisma-schema\n\ngenerator client {\n  moduleFormat = \"cjs\"\n  provider     = \"prisma-client\"\n  output       = \"../src/generated/prisma\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n}\n\nenum ProgramStatus {\n  ACTIVE\n  INACTIVE\n  ARCHIVED\n}\n\nenum UserRole {\n  ADMIN\n  STUDENT\n}\n\nmodel Program {\n  id          Int           @id @default(autoincrement())\n  name        String\n  description String?\n  startDate   DateTime\n  status      ProgramStatus\n  createdAt   DateTime      @default(now())\n  updatedAt   DateTime      @updatedAt\n  users       User[]\n\n  @@map(\"programs\")\n}\n\nmodel User {\n  id        Int      @id @default(autoincrement())\n  fullName  String\n  email     String   @unique\n  password  String\n  role      UserRole\n  programId Int?\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n  program   Program? @relation(fields: [programId], references: [id], onDelete: SetNull)\n\n  @@map(\"users\")\n}\n",
   "runtimeDataModel": {
     "models": {},
     "enums": {},
@@ -37,10 +37,10 @@ async function decodeBase64AsWasm(wasmBase64: string): Promise<WebAssembly.Modul
 }
 
 config.compilerWasm = {
-  getRuntime: async () => await import("@prisma/client/runtime/query_compiler_bg.postgresql.mjs"),
+  getRuntime: async () => await import("@prisma/client/runtime/query_compiler_bg.postgresql.js"),
 
   getQueryCompilerWasmModule: async () => {
-    const { wasm } = await import("@prisma/client/runtime/query_compiler_bg.postgresql.wasm-base64.mjs")
+    const { wasm } = await import("@prisma/client/runtime/query_compiler_bg.postgresql.wasm-base64.js")
     return await decodeBase64AsWasm(wasm)
   }
 }

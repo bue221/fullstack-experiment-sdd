@@ -19,13 +19,20 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     private configService: ConfigService,
     private authService: AuthService,
   ) {
+    const secretOrKey = configService.get<string>('jwt.secret');
+
+    // Validate that JWT secret is configured
+    if (!secretOrKey) {
+      throw new Error('JWT_SECRET is required but not configured');
+    }
+
     super({
       // Extract JWT from Authorization header as Bearer token
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       // Ignore token expiration (will be validated by Passport)
       ignoreExpiration: false,
       // Secret key for verifying token signature
-      secretOrKey: configService.get<string>('jwt.secret'),
+      secretOrKey,
     });
   }
 
