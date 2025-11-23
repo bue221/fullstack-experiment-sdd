@@ -8,7 +8,7 @@ import {
   Speed as SpeedIcon,
   Support as SupportIcon,
 } from "@mui/icons-material";
-import { Feature, Stat, Testimonial, FooterLinks } from "../types";
+import { Feature, FooterLinks, Stat, Testimonial } from "../types";
 
 export const features: Feature[] = [
   {
@@ -133,4 +133,3 @@ export const footerLinks: FooterLinks = {
     { label: "Prensa", href: "#press" },
   ],
 };
-

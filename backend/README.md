@@ -1,165 +1,317 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Backend - EduPlatform API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Backend desarrollado con NestJS que proporciona una API REST y GraphQL para la gestión de programas educativos y usuarios.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## 🚀 Stack Tecnológico
 
-## Description
+- **Framework**: NestJS 11.x
+- **Lenguaje**: TypeScript 5.x
+- **Base de Datos**: PostgreSQL 15
+- **ORM**: Prisma 7.x
+- **Autenticación**: JWT con Passport
+- **Documentación**: Swagger/OpenAPI
+- **Testing**: Jest
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## 📋 Prerrequisitos
 
-## Project setup
+- Node.js 20.x (usar `.nvmrc` o verificar versión)
+- PostgreSQL 15+ (o Docker)
+- npm 9+ o yarn
+
+## 🔧 Instalación
+
+### 1. Instalar dependencias
 
 ```bash
-$ npm install
+npm install
 ```
 
-## Database Configuration
+### 2. Configurar variables de entorno
 
-This project uses Prisma as ORM and PostgreSQL as database.
-
-### Prerequisites
-
-1. Start the PostgreSQL database using Docker:
+Copia el archivo de ejemplo y configura las variables:
 
 ```bash
-# From the root directory
-$ docker-compose -f infra/docker-compose.db.yml up -d
+cp .env.example .env
 ```
 
-2. Configure environment variables:
+Edita `.env` con tus configuraciones:
 
-Copy the `.env.example` file to `.env` and update the database connection string if needed:
+```env
+# Database
+DB_HOST=localhost
+DB_PORT=5432
+DB_USERNAME=postgres
+DB_PASSWORD=postgres
+DB_NAME=course_management
+
+# JWT
+JWT_SECRET=your-super-secret-jwt-key-change-in-production
+JWT_EXPIRES_IN=24h
+
+# Server
+PORT=3001
+NODE_ENV=development
+
+# CORS
+FRONTEND_URL=http://localhost:3000
+```
+
+### 3. Configurar Base de Datos
+
+#### Opción A: Docker (Recomendado)
+
+Desde la raíz del proyecto:
 
 ```bash
-$ cp .env.example .env
+docker-compose -f infra/docker-compose.db.yml up -d
 ```
 
-The default configuration connects to:
-- Host: `localhost`
-- Port: `5432`
-- Database: `course_management`
-- User: `postgres`
-- Password: `postgres`
+#### Opción B: PostgreSQL Local
 
-### Prisma Setup
+Asegúrate de tener PostgreSQL corriendo y crea la base de datos:
 
-1. Generate Prisma Client:
+```sql
+CREATE DATABASE course_management;
+```
+
+### 4. Configurar Prisma
 
 ```bash
-$ npm run prisma:generate
+# Generar el cliente de Prisma
+npm run prisma:generate
+
+# Ejecutar migraciones
+npm run prisma:migrate
+
+# Poblar la base de datos con datos de prueba
+npm run prisma:seed
 ```
 
-2. Create and run migrations:
+El seed creará:
+- 1 Usuario Admin: `admin@example.com` / `password123`
+- 1 Usuario Estudiante: `student@example.com` / `password123`
+- 2 Programas de ejemplo (uno ACTIVO y uno INACTIVO)
+
+## 🎯 Scripts Disponibles
+
+### Desarrollo
 
 ```bash
-$ npm run prisma:migrate
+# Iniciar en modo desarrollo (watch mode)
+npm run start:dev
+
+# Iniciar en modo debug
+npm run start:debug
 ```
 
-3. Seed the database with initial test data:
+### Producción
 
 ```bash
-$ npm run prisma:seed
+# Compilar el proyecto
+npm run build
+
+# Iniciar en modo producción
+npm run start:prod
 ```
 
-This will create:
-- 1 Admin user: `admin@example.com` / `password123`
-- 1 Student user: `student@example.com` / `password123`
-- 2 Test programs (one ACTIVE, one INACTIVE)
-
-4. (Optional) Open Prisma Studio to manage your database visually:
+### Base de Datos (Prisma)
 
 ```bash
-$ npm run prisma:studio
+# Generar Prisma Client
+npm run prisma:generate
+
+# Crear y aplicar migraciones (desarrollo)
+npm run prisma:migrate
+
+# Aplicar migraciones (producción)
+npm run prisma:migrate:deploy
+
+# Abrir Prisma Studio (GUI para base de datos)
+npm run prisma:studio
+
+# Poblar base de datos con datos de prueba
+npm run prisma:seed
 ```
 
-### Prisma Scripts
-
-- `npm run prisma:generate` - Generate Prisma Client
-- `npm run prisma:migrate` - Create and apply migrations (development)
-- `npm run prisma:migrate:deploy` - Apply migrations (production)
-- `npm run prisma:studio` - Open Prisma Studio GUI
-- `npm run prisma:seed` - Seed the database with initial test data (1 Admin, 1 Student, 2 Programs)
-
-## Compile and run the project
+### Testing
 
 ```bash
-# development
-$ npm run start
+# Ejecutar tests unitarios
+npm run test
 
-# watch mode
-$ npm run start:dev
+# Ejecutar tests en modo watch
+npm run test:watch
 
-# production mode
-$ npm run start:prod
+# Ejecutar tests e2e
+npm run test:e2e
+
+# Generar reporte de cobertura
+npm run test:cov
 ```
 
-## Run tests
+### Calidad de Código
 
 ```bash
-# unit tests
-$ npm run test
+# Linter
+npm run lint
 
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+# Formatear código
+npm run format
 ```
 
-## Deployment
+## 📁 Estructura del Proyecto
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+```
+backend/
+├── prisma/
+│   ├── schema.prisma          # Esquema de base de datos
+│   ├── seed.ts                # Script de seeding
+│   └── migrations/            # Migraciones de base de datos
+├── src/
+│   ├── auth/                  # Módulo de autenticación
+│   │   ├── decorators/        # Decoradores personalizados
+│   │   ├── dto/              # Data Transfer Objects
+│   │   ├── guards/           # Guards de autenticación
+│   │   └── strategies/       # Estrategias de Passport
+│   ├── config/               # Configuraciones
+│   ├── programs/             # Módulo de programas
+│   ├── users/                # Módulo de usuarios
+│   ├── prisma/               # Módulo Prisma Service
+│   ├── app.module.ts         # Módulo raíz
+│   └── main.ts               # Punto de entrada
+├── test/                     # Tests e2e
+└── dist/                     # Código compilado (generado)
+```
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+## 🔐 Autenticación
+
+El sistema utiliza JWT (JSON Web Tokens) para autenticación.
+
+### Flujo de Autenticación
+
+1. **Login**: POST `/auth/login` con `email` y `password`
+2. **Respuesta**: Recibe un token JWT
+3. **Uso**: Incluir token en header: `Authorization: Bearer <token>`
+
+### Roles
+
+- **ADMIN**: Acceso completo al sistema
+- **STUDENT**: Acceso limitado a sus propios datos
+
+## 📚 API Endpoints
+
+### Autenticación
+
+- `POST /auth/login` - Iniciar sesión
+- `POST /auth/register` - Registrar nuevo usuario (solo ADMIN)
+
+### Programas
+
+- `GET /programs` - Listar programas (con filtros y paginación)
+- `GET /programs/:id` - Obtener programa por ID
+- `POST /programs` - Crear programa (solo ADMIN)
+- `PATCH /programs/:id` - Actualizar programa (solo ADMIN)
+- `DELETE /programs/:id` - Eliminar programa (solo ADMIN)
+
+### Usuarios
+
+- `GET /users` - Listar usuarios (solo ADMIN)
+- `GET /users/:id` - Obtener usuario por ID
+- `POST /users` - Crear usuario (solo ADMIN)
+- `PATCH /users/:id` - Actualizar usuario (solo ADMIN)
+- `DELETE /users/:id` - Eliminar usuario (solo ADMIN)
+
+### GraphQL
+
+- Endpoint: `/graphql`
+- Playground: `/graphql` (desarrollo)
+
+Query de ejemplo:
+
+```graphql
+query {
+  programs(filter: { status: ACTIVE }, page: { skip: 0, take: 10 }) {
+    items {
+      id
+      name
+      description
+      startDate
+      status
+    }
+    total
+  }
+}
+```
+
+## 📖 Documentación API
+
+Cuando el servidor esté corriendo, accede a:
+
+- **Swagger UI**: `http://localhost:3001/api`
+- **GraphQL Playground**: `http://localhost:3001/graphql`
+
+## 🐳 Docker
+
+### Build de la imagen
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+docker build -t eduplatform-backend .
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+### Ejecutar con Docker Compose
 
-## Resources
+Desde la raíz del proyecto:
 
-Check out a few resources that may come in handy when working with NestJS:
+```bash
+docker-compose -f infra/docker-compose.yml up backend
+```
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+## 🔒 Seguridad
 
-## Support
+- ✅ Autenticación JWT
+- ✅ Hashing de contraseñas con bcrypt
+- ✅ Validación de datos con class-validator
+- ✅ Guards para protección de rutas
+- ✅ CORS configurado
+- ✅ Variables de entorno para secretos
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+## 🧪 Testing
 
-## Stay in touch
+El proyecto incluye tests unitarios y e2e. La cobertura objetivo es del 60% mínimo.
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+```bash
+# Ver cobertura
+npm run test:cov
+```
 
-## License
+## 🚢 Despliegue
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+### Variables de Entorno de Producción
+
+Asegúrate de configurar:
+
+- `NODE_ENV=production`
+- `JWT_SECRET`: Clave secreta fuerte y única
+- Variables de base de datos de producción
+- `FRONTEND_URL`: URL del frontend en producción
+
+### Health Checks
+
+El endpoint `/health` está disponible para verificar el estado del servicio.
+
+## 📝 Notas Adicionales
+
+- El proyecto utiliza TypeScript strict mode
+- Las migraciones de Prisma se aplican automáticamente en producción con `prisma:migrate:deploy`
+- Se recomienda usar Prisma Studio para gestión visual de datos en desarrollo
+
+## 🤝 Contribución
+
+1. Crear una rama desde `main`
+2. Hacer cambios y commits descriptivos
+3. Ejecutar tests y linter
+4. Crear Pull Request
+
+## 📄 Licencia
+
+Este proyecto es parte de una prueba técnica.
