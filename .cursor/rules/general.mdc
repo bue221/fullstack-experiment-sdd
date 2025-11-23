@@ -4,7 +4,7 @@
 
 **El código debe ser tan simple que cualquier desarrollador pueda entenderlo sin explicación.**
 
-- Si necesitas un comentario para explicar qué hace el código, el código no es suficientemente claro
+- Nunca añadas comentarios al codigo, para eliminar la complejidad visual
 - Prioriza la claridad sobre la "elegancia" o "inteligencia" del código
 - Un código simple y directo es mejor que uno "inteligente" pero difícil de entender
 
