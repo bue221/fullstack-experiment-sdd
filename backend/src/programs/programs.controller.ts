@@ -1,17 +1,47 @@
-import { Controller, Get, UseGuards, Logger, Request } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Logger,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  Put,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { CreateProgramDto } from './dto/create-program.dto';
+import { QueryProgramsDto } from './dto/query-programs.dto';
+import { UpdateProgramDto } from './dto/update-program.dto';
 import { ProgramsService } from './programs.service';
-import type { Request as ExpressRequest } from 'express';
 
 /**
- * Programs Controller (Example Protected Route).
- * Demonstrates route protection with JWT authentication.
+ * Programs Controller.
+ * Handles program management endpoints with CRUD operations.
  * 
- * All routes in this controller require valid JWT token in Authorization header.
+ * Security Rules:
+ * - All endpoints require JWT authentication
  * 
  * Endpoints:
- * - GET /programs - List all programs (protected)
+ * - GET /programs - List all programs with pagination
+ * - GET /programs/:id - Get program by ID
+ * - POST /programs - Create program
+ * - PUT /programs/:id - Update program (full update)
+ * - PATCH /programs/:id - Update program (partial update)
+ * - DELETE /programs/:id - Delete program
  */
 @ApiTags('programs')
 @ApiBearerAuth('JWT-auth')
@@ -20,47 +50,246 @@ import type { Request as ExpressRequest } from 'express';
 export class ProgramsController {
   private readonly logger = new Logger(ProgramsController.name);
 
-  constructor(private readonly programsService: ProgramsService) {}
+  constructor(private readonly programsService: ProgramsService) { }
 
   /**
-   * Get all programs.
+   * Get all programs with pagination.
    * Requires valid JWT token in Authorization header.
    */
   @Get()
   @ApiOperation({
     summary: 'Get all programs',
-    description: 'Retrieves a list of all programs. Requires valid JWT authentication.',
+    description: 'Retrieves a paginated list of programs. Requires valid JWT authentication.',
   })
+  @ApiQuery({ name: 'page', required: false, type: Number, description: 'Page number (default: 1)' })
+  @ApiQuery({ name: 'limit', required: false, type: Number, description: 'Items per page (default: 10)' })
   @ApiResponse({
     status: 200,
     description: 'Programs retrieved successfully',
     schema: {
-      example: [
-        {
-          id: 1,
-          name: 'Full Stack Development Bootcamp',
-          description: 'Intensive bootcamp covering frontend and backend technologies',
-          startDate: '2024-02-01T00:00:00.000Z',
-          status: 'ACTIVE',
-          createdAt: '2024-01-01T00:00:00.000Z',
-          updatedAt: '2024-01-01T00:00:00.000Z',
-        },
-      ],
+      example: {
+        items: [
+          {
+            id: 1,
+            name: 'Full Stack Development Bootcamp',
+            description: 'Intensive bootcamp covering frontend and backend technologies',
+            startDate: '2024-06-01T00:00:00.000Z',
+            status: 'ACTIVE',
+            createdAt: '2024-01-01T00:00:00.000Z',
+            updatedAt: '2024-01-01T00:00:00.000Z',
+          },
+        ],
+        total: 1,
+        page: 1,
+        limit: 10,
+        totalPages: 1,
+      },
     },
   })
   @ApiResponse({
     status: 401,
     description: 'Unauthorized - Invalid or missing JWT token',
+  })
+  async findAll(@Query() queryDto: QueryProgramsDto) {
+    this.logger.log(`Fetching programs with pagination: page=${queryDto.page}, limit=${queryDto.limit}`);
+    return this.programsService.findAll(queryDto);
+  }
+
+  /**
+   * Get program by ID.
+   * Requires valid JWT token in Authorization header.
+   */
+  @Get(':id')
+  @ApiOperation({
+    summary: 'Get program by ID',
+    description: 'Retrieves a program by ID. Requires valid JWT authentication.',
+  })
+  @ApiParam({ name: 'id', type: Number, description: 'Program ID' })
+  @ApiResponse({
+    status: 200,
+    description: 'Program retrieved successfully',
     schema: {
       example: {
-        statusCode: 401,
-        message: 'Unauthorized',
+        id: 1,
+        name: 'Full Stack Development Bootcamp',
+        description: 'Intensive bootcamp covering frontend and backend technologies',
+        startDate: '2024-06-01T00:00:00.000Z',
+        status: 'ACTIVE',
+        createdAt: '2024-01-01T00:00:00.000Z',
+        updatedAt: '2024-01-01T00:00:00.000Z',
       },
     },
   })
-  async findAll(@Request() req: ExpressRequest & { user: any }) {
-    this.logger.log(`Fetching programs for user: ${req.user.email}`);
-    return this.programsService.findAll();
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - Invalid or missing JWT token',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Program not found',
+  })
+  async findOne(@Param('id', ParseIntPipe) id: number) {
+    this.logger.log(`Fetching program with ID: ${id}`);
+    return this.programsService.findOne(id);
+  }
+
+  /**
+   * Create a new program.
+   * Requires valid JWT token in Authorization header.
+   */
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({
+    summary: 'Create a new program',
+    description: 'Creates a new program. Name is required and start date must be in the future. Requires valid JWT authentication.',
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Program created successfully',
+    schema: {
+      example: {
+        id: 1,
+        name: 'Full Stack Development Bootcamp',
+        description: 'Intensive bootcamp covering frontend and backend technologies',
+        startDate: '2024-06-01T00:00:00.000Z',
+        status: 'ACTIVE',
+        createdAt: '2024-01-01T00:00:00.000Z',
+        updatedAt: '2024-01-01T00:00:00.000Z',
+      },
+    },
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad request - Validation error or start date not in the future',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - Invalid or missing JWT token',
+  })
+  async create(@Body() createProgramDto: CreateProgramDto) {
+    this.logger.log(`Creating program: ${createProgramDto.name}`);
+    return this.programsService.create(createProgramDto);
+  }
+
+  /**
+   * Update program by ID (full update).
+   * Requires valid JWT token in Authorization header.
+   */
+  @Put(':id')
+  @ApiOperation({
+    summary: 'Update program by ID (full update)',
+    description: 'Updates a program by ID. All fields are required. Requires valid JWT authentication.',
+  })
+  @ApiParam({ name: 'id', type: Number, description: 'Program ID' })
+  @ApiResponse({
+    status: 200,
+    description: 'Program updated successfully',
+    schema: {
+      example: {
+        id: 1,
+        name: 'Updated Program Name',
+        description: 'Updated description',
+        startDate: '2024-07-01T00:00:00.000Z',
+        status: 'ACTIVE',
+        updatedAt: '2024-01-02T00:00:00.000Z',
+      },
+    },
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad request - Validation error or start date not in the future',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - Invalid or missing JWT token',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Program not found',
+  })
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateProgramDto: UpdateProgramDto,
+  ) {
+    this.logger.log(`Updating program with ID: ${id}`);
+    return this.programsService.update(id, updateProgramDto);
+  }
+
+  /**
+   * Update program by ID (partial update).
+   * Requires valid JWT token in Authorization header.
+   */
+  @Patch(':id')
+  @ApiOperation({
+    summary: 'Update program by ID (partial update)',
+    description: 'Updates a program by ID. All fields are optional. Requires valid JWT authentication.',
+  })
+  @ApiParam({ name: 'id', type: Number, description: 'Program ID' })
+  @ApiResponse({
+    status: 200,
+    description: 'Program updated successfully',
+    schema: {
+      example: {
+        id: 1,
+        name: 'Updated Program Name',
+        description: 'Updated description',
+        startDate: '2024-07-01T00:00:00.000Z',
+        status: 'ACTIVE',
+        updatedAt: '2024-01-02T00:00:00.000Z',
+      },
+    },
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad request - Validation error or start date not in the future',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - Invalid or missing JWT token',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Program not found',
+  })
+  async patch(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateProgramDto: UpdateProgramDto,
+  ) {
+    this.logger.log(`Patching program with ID: ${id}`);
+    return this.programsService.update(id, updateProgramDto);
+  }
+
+  /**
+   * Delete program by ID.
+   * Requires valid JWT token in Authorization header.
+   */
+  @Delete(':id')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Delete program by ID',
+    description: 'Deletes a program by ID. Requires valid JWT authentication.',
+  })
+  @ApiParam({ name: 'id', type: Number, description: 'Program ID to delete' })
+  @ApiResponse({
+    status: 200,
+    description: 'Program deleted successfully',
+    schema: {
+      example: {
+        message: 'Program with ID 1 has been deleted successfully',
+      },
+    },
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - Invalid or missing JWT token',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Program not found',
+  })
+  async remove(@Param('id', ParseIntPipe) id: number) {
+    this.logger.log(`Deleting program with ID: ${id}`);
+    return this.programsService.remove(id);
   }
 }
 
