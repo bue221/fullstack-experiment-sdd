@@ -81,11 +81,7 @@ export function useProgramMutations() {
     }
   };
 
-  const handleDelete = async (id: number, name: string) => {
-    if (!confirm(`¿Estás seguro de que deseas eliminar el programa "${name}"?`)) {
-      return;
-    }
-
+  const handleDelete = async (id: number) => {
     try {
       setIsDeleting(true);
       await deleteProgram(id);

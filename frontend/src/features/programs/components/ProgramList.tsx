@@ -29,15 +29,21 @@ import { useAuth } from "@/contexts/AuthContext";
 import { usePrograms } from "../hooks/usePrograms";
 import { useProgramMutations } from "../hooks/useProgramMutations";
 import { formatDate, getStatusColor } from "@/utils";
+import { DeleteProgramDialog } from "./DeleteProgramDialog";
 
 export function ProgramList() {
   const router = useRouter();
   const { user } = useAuth();
   const { programs, isLoading, error, refresh } = usePrograms();
-  const { handleDelete } = useProgramMutations();
+  const { handleDelete, isDeleting } = useProgramMutations();
   const [filteredPrograms, setFilteredPrograms] = useState(programs);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [statusFilter, setStatusFilter] = useState<string>("");
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [programToDelete, setProgramToDelete] = useState<{
+    id: number;
+    name: string;
+  } | null>(null);
 
   useEffect(() => {
     let filtered = [...programs];
@@ -59,12 +65,28 @@ export function ProgramList() {
     router.push(`/dashboard/programs/${id}/edit`);
   };
 
-  const handleDeleteClick = async (id: number, name: string) => {
+  const handleDeleteClick = (id: number, name: string) => {
+    setProgramToDelete({ id, name });
+    setDeleteDialogOpen(true);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!programToDelete) return;
+
     try {
-      await handleDelete(id, name);
+      await handleDelete(programToDelete.id);
+      setDeleteDialogOpen(false);
+      setProgramToDelete(null);
       refresh();
     } catch (err) {
       // Error already handled in hook
+    }
+  };
+
+  const handleDeleteDialogClose = () => {
+    if (!isDeleting) {
+      setDeleteDialogOpen(false);
+      setProgramToDelete(null);
     }
   };
 
@@ -338,6 +360,14 @@ export function ProgramList() {
           )}
         </>
       )}
+
+      <DeleteProgramDialog
+        open={deleteDialogOpen}
+        programName={programToDelete?.name || ""}
+        isDeleting={isDeleting}
+        onClose={handleDeleteDialogClose}
+        onConfirm={handleDeleteConfirm}
+      />
     </Box>
   );
 }
