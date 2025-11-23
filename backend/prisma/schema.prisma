@@ -28,23 +28,26 @@ model Program {
   description String?
   startDate   DateTime
   status      ProgramStatus
+  ownerId     Int           // ID of the user who created this program
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
+  owner       User          @relation("ProgramOwner", fields: [ownerId], references: [id], onDelete: Cascade)
   users       User[]
 
   @@map("programs")
 }
 
 model User {
-  id        Int       @id @default(autoincrement())
-  fullName  String
-  email     String    @unique
-  password  String
-  role      UserRole
-  programId Int?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  program   Program?  @relation(fields: [programId], references: [id], onDelete: SetNull)
+  id           Int       @id @default(autoincrement())
+  fullName     String
+  email        String    @unique
+  password     String
+  role         UserRole
+  programId    Int?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  program      Program?  @relation(fields: [programId], references: [id], onDelete: SetNull)
+  ownedPrograms Program[] @relation("ProgramOwner")
 
   @@map("users")
 }

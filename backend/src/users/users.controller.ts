@@ -1,4 +1,5 @@
 import {
+    BadRequestException,
     Body,
     Controller,
     Delete,
@@ -304,6 +305,53 @@ export class UsersController {
     ) {
         this.logger.log(`Deleting user with ID: ${id}`);
         return this.usersService.remove(id, currentUser.id);
+    }
+
+    /**
+     * Search users by email.
+     * Useful for finding users to assign to programs.
+     * Only ADMIN can search users.
+     */
+    @Get('search/email')
+    @Roles(UserRole.ADMIN)
+    @ApiOperation({
+        summary: 'Search users by email',
+        description: 'Searches for users by email (case-insensitive partial match). Useful for finding users to assign to programs. Only ADMIN role can perform this action.',
+    })
+    @ApiQuery({ name: 'email', required: true, type: String, description: 'Email to search for (partial match)' })
+    @ApiQuery({ name: 'limit', required: false, type: Number, description: 'Maximum number of results (default: 10)' })
+    @ApiResponse({
+        status: 200,
+        description: 'Users found successfully',
+        schema: {
+            example: [
+                {
+                    id: 2,
+                    email: 'student@example.com',
+                    fullName: 'John Student',
+                    role: 'STUDENT',
+                    programId: null,
+                },
+            ],
+        },
+    })
+    @ApiResponse({
+        status: 401,
+        description: 'Unauthorized - Invalid or missing JWT token',
+    })
+    @ApiResponse({
+        status: 403,
+        description: 'Forbidden - Only ADMIN can search users',
+    })
+    async searchByEmail(
+        @Query('email') email: string,
+        @Query('limit') limit?: number,
+    ) {
+        if (!email) {
+            throw new BadRequestException('Email query parameter is required');
+        }
+        this.logger.log(`Searching users by email: ${email}`);
+        return this.usersService.searchByEmail(email, limit ? parseInt(limit.toString(), 10) : 10);
     }
 }
 

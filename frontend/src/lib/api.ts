@@ -1,4 +1,4 @@
-import axios, { AxiosInstance, AxiosError } from 'axios';
+import axios, { AxiosError, AxiosInstance } from 'axios';
 
 /**
  * API Service Configuration.
@@ -14,7 +14,7 @@ import axios, { AxiosInstance, AxiosError } from 'axios';
  */
 
 // Get API base URL from environment or default to localhost
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+const API_BASE_URL = 'http://localhost:4001';
 
 /**
  * Create axios instance with default configuration.
@@ -69,6 +69,13 @@ api.interceptors.response.use(
         // Redirect to login page
         window.location.href = '/login';
       }
+      return Promise.reject(error);
+    }
+
+    // Handle 403 Forbidden errors (ownership validation)
+    if (error.response?.status === 403) {
+      // For 403 errors, we'll let the component handle the redirect
+      // This allows for custom 403 pages
       return Promise.reject(error);
     }
 
@@ -182,6 +189,59 @@ export const programsApi = {
     const response = await api.get(`/programs/${programId}/users`);
     return response.data;
   },
+
+  /**
+   * Create a new program.
+   * Requires valid JWT token in Authorization header.
+   * 
+   * @param data - Program data (name, description, startDate, status)
+   * @returns Created program object
+   * @throws AxiosError if token is invalid or validation fails
+   */
+  create: async (data: {
+    name: string;
+    description?: string;
+    startDate: string;
+    status?: 'ACTIVE' | 'INACTIVE' | 'ARCHIVED';
+  }) => {
+    const response = await api.post('/programs', data);
+    return response.data;
+  },
+
+  /**
+   * Update a program by ID.
+   * Requires valid JWT token in Authorization header.
+   * 
+   * @param id - Program ID
+   * @param data - Program data to update (partial)
+   * @returns Updated program object
+   * @throws AxiosError if token is invalid, program not found, or validation fails
+   */
+  update: async (
+    id: number,
+    data: {
+      name?: string;
+      description?: string;
+      startDate?: string;
+      status?: 'ACTIVE' | 'INACTIVE' | 'ARCHIVED';
+    },
+  ) => {
+    const response = await api.patch(`/programs/${id}`, data);
+    return response.data;
+  },
+
+  /**
+   * Delete a program by ID.
+   * Requires valid JWT token in Authorization header.
+   * 
+   * @param id - Program ID
+   * @returns Success message
+   * @throws AxiosError if token is invalid or program not found
+   */
+  delete: async (id: number) => {
+    const response = await api.delete(`/programs/${id}`);
+    return response.data;
+  },
 };
 
 /**
@@ -217,6 +277,23 @@ export const usersApi = {
    */
   getById: async (id: number) => {
     const response = await api.get(`/users/${id}`);
+    return response.data;
+  },
+
+  /**
+   * Search users by email.
+   * Requires valid JWT token and ADMIN role.
+   * Useful for finding users to assign to programs.
+   * 
+   * @param email - Email to search for (partial match)
+   * @param limit - Maximum number of results (default: 10)
+   * @returns Array of user objects
+   * @throws AxiosError if token is invalid or user is not ADMIN
+   */
+  searchByEmail: async (email: string, limit?: number) => {
+    const response = await api.get('/users/search/email', {
+      params: { email, limit },
+    });
     return response.data;
   },
 };

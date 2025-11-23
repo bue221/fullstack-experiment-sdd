@@ -5,6 +5,16 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import {
+  Box,
+  Paper,
+  TextField,
+  Button,
+  Typography,
+  Alert,
+  CircularProgress,
+  Container,
+} from '@mui/material';
 import { useAuth } from '@/contexts/AuthContext';
 import { getErrorMessage } from '@/lib/api';
 
@@ -45,7 +55,7 @@ export default function LoginPage() {
   // Redirect if already authenticated
   useEffect(() => {
     if (!authLoading && isAuthenticated) {
-      router.push('/');
+      router.push('/dashboard');
     }
   }, [isAuthenticated, authLoading, router]);
 
@@ -62,8 +72,8 @@ export default function LoginPage() {
 
       await login(data.email, data.password);
 
-      // Redirect to home page after successful login
-      router.push('/');
+      // Redirect to dashboard after successful login
+      router.push('/dashboard');
     } catch (error) {
       const errorMessage = getErrorMessage(error);
       setSubmitError(errorMessage || 'Login failed. Please check your credentials.');
@@ -75,93 +85,133 @@ export default function LoginPage() {
   // Show loading state while checking authentication
   if (authLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="text-lg">Loading...</div>
-      </div>
+      <Box
+        sx={{
+          display: 'flex',
+          minHeight: '100vh',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <CircularProgress />
+      </Box>
     );
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 px-4 py-12 dark:bg-black">
-      <div className="w-full max-w-md">
-        <div className="rounded-lg bg-white p-8 shadow-lg dark:bg-zinc-900">
-          <h1 className="mb-6 text-2xl font-semibold text-black dark:text-zinc-50">
-            Sign In
-          </h1>
+    <Box
+      sx={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: 'linear-gradient(135deg, #6d6d6d 0%, #000000 100%)',
+        px: { xs: 1.5, sm: 2 },
+        py: { xs: 3, sm: 4 },
+      }}
+    >
+      <Container maxWidth="sm" sx={{ width: '100%' }}>
+        <Paper
+          elevation={8}
+          sx={{
+            p: { xs: 2.5, sm: 4 },
+            borderRadius: 2,
+            maxWidth: { xs: '100%', sm: 400 },
+            mx: 'auto',
+            width: '100%',
+          }}
+        >
+          <Typography 
+            variant="h4" 
+            component="h1" 
+            gutterBottom 
+            sx={{ 
+              fontWeight: 700, 
+              mb: { xs: 2, sm: 3 }, 
+              textAlign: 'center',
+              color: 'text.primary',
+              fontSize: { xs: '1.5rem', sm: '2rem' },
+            }}
+          >
+            Iniciar Sesión
+          </Typography>
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-            {/* Email Field */}
-            <div>
-              <label
-                htmlFor="email"
-                className="mb-2 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
-              >
-                Email
-              </label>
-              <input
-                id="email"
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 2, sm: 3 } }}>
+              {/* Email Field */}
+              <TextField
+                label="Email"
                 type="email"
                 {...register('email')}
-                className="w-full rounded-lg border border-zinc-300 bg-white px-4 py-2 text-black focus:border-black focus:outline-none focus:ring-2 focus:ring-black dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-50 dark:focus:border-zinc-400 dark:focus:ring-zinc-400"
-                placeholder="Enter your email"
+                error={!!errors.email}
+                helperText={errors.email?.message}
+                fullWidth
+                required
                 disabled={isSubmitting}
+                autoComplete="email"
               />
-              {errors.email && (
-                <p className="mt-1 text-sm text-red-600 dark:text-red-400">
-                  {errors.email.message}
-                </p>
-              )}
-            </div>
 
-            {/* Password Field */}
-            <div>
-              <label
-                htmlFor="password"
-                className="mb-2 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
-              >
-                Password
-              </label>
-              <input
-                id="password"
+              {/* Password Field */}
+              <TextField
+                label="Contraseña"
                 type="password"
                 {...register('password')}
-                className="w-full rounded-lg border border-zinc-300 bg-white px-4 py-2 text-black focus:border-black focus:outline-none focus:ring-2 focus:ring-black dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-50 dark:focus:border-zinc-400 dark:focus:ring-zinc-400"
-                placeholder="Enter your password"
+                error={!!errors.password}
+                helperText={errors.password?.message}
+                fullWidth
+                required
                 disabled={isSubmitting}
+                autoComplete="current-password"
               />
-              {errors.password && (
-                <p className="mt-1 text-sm text-red-600 dark:text-red-400">
-                  {errors.password.message}
-                </p>
+
+              {/* Submit Error */}
+              {submitError && (
+                <Alert severity="error" sx={{ mt: 1 }}>
+                  {submitError}
+                </Alert>
               )}
-            </div>
 
-            {/* Submit Error */}
-            {submitError && (
-              <div className="rounded-lg bg-red-50 p-4 text-sm text-red-600 dark:bg-red-900/20 dark:text-red-400">
-                {submitError}
-              </div>
-            )}
-
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full rounded-lg bg-black px-4 py-2 font-medium text-white transition-colors hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-50 dark:text-black dark:hover:bg-zinc-200 dark:focus:ring-zinc-400"
-            >
-              {isSubmitting ? 'Signing in...' : 'Sign In'}
-            </button>
+              {/* Submit Button */}
+              <Button
+                type="submit"
+                variant="contained"
+                fullWidth
+                size="large"
+                disabled={isSubmitting}
+                sx={{ 
+                  mt: { xs: 1.5, sm: 2 }, 
+                  textTransform: 'none', 
+                  py: { xs: 1.25, sm: 1.5 },
+                  fontSize: { xs: '0.875rem', sm: '1rem' },
+                }}
+              >
+                {isSubmitting ? <CircularProgress size={24} /> : 'Iniciar Sesión'}
+              </Button>
+            </Box>
           </form>
 
           {/* Test Credentials Info */}
-          <div className="mt-6 rounded-lg bg-zinc-50 p-4 text-sm text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
-            <p className="font-medium mb-2">Test Credentials:</p>
-            <p>Admin: admin@example.com / password123</p>
-            <p>Student: student@example.com / password123</p>
-          </div>
-        </div>
-      </div>
-    </div>
+          <Box
+            sx={{
+              mt: { xs: 3, sm: 4 },
+              p: { xs: 1.5, sm: 2 },
+              bgcolor: 'grey.100',
+              borderRadius: 1,
+            }}
+          >
+            <Typography variant="caption" component="p" sx={{ fontWeight: 600, display: 'block', mb: 1 }}>
+              Credenciales de Prueba:
+            </Typography>
+            <Typography variant="caption" component="p" color="text.secondary">
+              Admin: admin@example.com / password123
+            </Typography>
+            <Typography variant="caption" component="p" color="text.secondary">
+              Estudiante: student@example.com / password123
+            </Typography>
+          </Box>
+        </Paper>
+      </Container>
+    </Box>
   );
 }
 

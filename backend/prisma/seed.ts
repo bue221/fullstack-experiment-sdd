@@ -14,8 +14,8 @@ const prisma = new PrismaClient({
  * Seed function to populate database with initial data.
  * 
  * Creates:
- * - 1 Program
  * - 2 Admin users
+ * - 1 Program (owned by first admin)
  * - 1 Student user (associated with the program)
  * 
  * @throws Error if database operation fails
@@ -24,24 +24,12 @@ async function main() {
   console.log('🌱 Starting database seed...');
 
   try {
-    // Create Program
-    console.log('📚 Creating program...');
-    const program = await prisma.program.create({
-      data: {
-        name: 'Full Stack Development Bootcamp',
-        description: 'Intensive bootcamp covering frontend and backend technologies',
-        startDate: new Date('2024-02-01'),
-        status: ProgramStatus.ACTIVE,
-      },
-    });
-    console.log(`✅ Program created: ${program.name} (ID: ${program.id})`);
-
     // Hash passwords for all users
     const adminPassword1 = await bcrypt.hash('admin123', 10);
     const adminPassword2 = await bcrypt.hash('admin456', 10);
     const studentPassword = await bcrypt.hash('student123', 10);
 
-    // Create Admin Users
+    // Create Admin Users first (needed for program ownerId)
     console.log('👤 Creating admin users...');
 
     const admin1 = await prisma.user.create({
@@ -63,6 +51,19 @@ async function main() {
       },
     });
     console.log(`✅ Admin 2 created: ${admin2.email} (ID: ${admin2.id})`);
+
+    // Create Program (owned by first admin)
+    console.log('📚 Creating program...');
+    const program = await prisma.program.create({
+      data: {
+        name: 'Full Stack Development Bootcamp',
+        description: 'Intensive bootcamp covering frontend and backend technologies',
+        startDate: new Date('2024-02-01'),
+        status: ProgramStatus.ACTIVE,
+        ownerId: admin1.id, // Assign first admin as program owner
+      },
+    });
+    console.log(`✅ Program created: ${program.name} (ID: ${program.id}) owned by ${admin1.email}`);
 
     // Create Student User (associated with program)
     console.log('🎓 Creating student user...');

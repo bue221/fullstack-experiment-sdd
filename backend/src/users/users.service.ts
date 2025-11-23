@@ -337,5 +337,45 @@ export class UsersService {
       throw new InternalServerErrorException('An error occurred while deleting the user');
     }
   }
+
+  /**
+   * Searches for users by email (case-insensitive partial match).
+   * Useful for finding users to assign to programs.
+   * 
+   * @param email - Email to search for (partial match)
+   * @param limit - Maximum number of results (default: 10)
+   * @returns Array of users matching the email (without passwords)
+   * @throws InternalServerErrorException if database query fails
+   */
+  async searchByEmail(email: string, limit: number = 10) {
+    try {
+      this.logger.debug(`Searching users by email: ${email}`);
+
+      const users = await this.prisma.user.findMany({
+        where: {
+          email: {
+            contains: email,
+            mode: 'insensitive',
+          },
+        },
+        take: limit,
+        orderBy: {
+          email: 'asc',
+        },
+        include: {
+          program: true,
+        },
+      });
+
+      // Remove passwords from response
+      const usersWithoutPasswords = users.map(({ password, ...user }) => user);
+
+      this.logger.log(`Successfully found ${usersWithoutPasswords.length} users matching email: ${email}`);
+      return usersWithoutPasswords;
+    } catch (error) {
+      this.logger.error(`Error searching users by email: ${email}`, error);
+      throw new InternalServerErrorException('An error occurred while searching users');
+    }
+  }
 }
 

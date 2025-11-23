@@ -1,70 +1,41 @@
 'use client';
 
-import { Box, AppBar, Toolbar, Typography, Button, Container } from '@mui/material';
-import { Logout } from '@mui/icons-material';
-import { ProtectedRoute } from '@/components/ProtectedRoute';
-import { Dashboard } from '@/components/Dashboard';
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
+import { CircularProgress, Box } from '@mui/material';
 
 /**
- * Home Page Component (Protected Route).
+ * Home Page Component.
  * 
- * Main dashboard page displaying:
- * - User information in header
- * - Dashboard with list of programs (courses)
- * - "Asignar Usuario" functionality via modal
- * - Automatic error handling with Toast notifications
- * 
- * Requires authentication to access.
- */
-function HomeContent() {
-  const { user, logout } = useAuth();
-
-  return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', bgcolor: 'background.default' }}>
-      {/* Header */}
-      <AppBar position="static" elevation={1} sx={{ bgcolor: 'background.paper', color: 'text.primary' }}>
-        <Toolbar>
-          <Typography variant="h6" component="h1" sx={{ flexGrow: 1, fontWeight: 600 }}>
-            Sistema de Gestión de Cursos
-          </Typography>
-          {user && (
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mr: 2 }}>
-              <Typography variant="body2" color="text.secondary">
-                {user.email}
-              </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ textTransform: 'capitalize' }}>
-                {user.role.toLowerCase()}
-              </Typography>
-            </Box>
-          )}
-          <Button
-            color="inherit"
-            onClick={logout}
-            startIcon={<Logout />}
-            sx={{ textTransform: 'none' }}
-          >
-            Cerrar Sesión
-          </Button>
-        </Toolbar>
-      </AppBar>
-
-      {/* Main Content */}
-      <Container maxWidth="xl" sx={{ flex: 1, py: 4 }}>
-        <Dashboard />
-      </Container>
-    </Box>
-  );
-}
-
-/**
- * Home Page with Route Protection.
- * Wraps HomeContent with ProtectedRoute to require authentication.
+ * Redirects authenticated users to dashboard.
+ * Redirects unauthenticated users to login.
  */
 export default function Home() {
+  const router = useRouter();
+  const { isAuthenticated, isLoading } = useAuth();
+
+  useEffect(() => {
+    if (!isLoading) {
+      if (isAuthenticated) {
+        router.push('/dashboard');
+      } else {
+        router.push('/login');
+      }
+    }
+  }, [isAuthenticated, isLoading, router]);
+
+  // Show loading while checking authentication
   return (
-    <ProtectedRoute>
-      <HomeContent />
-    </ProtectedRoute>
+    <Box
+      sx={{
+        display: 'flex',
+        minHeight: '100vh',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <CircularProgress />
+    </Box>
   );
 }

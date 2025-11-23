@@ -23,6 +23,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { CreateProgramDto } from './dto/create-program.dto';
 import { EnrollUserDto } from './dto/enroll-user.dto';
 import { QueryProgramsDto } from './dto/query-programs.dto';
@@ -100,9 +101,12 @@ export class ProgramsController {
     status: 401,
     description: 'Unauthorized - Invalid or missing JWT token',
   })
-  async findAll(@Query() queryDto: QueryProgramsDto) {
-    this.logger.log(`Fetching programs with pagination: page=${queryDto.page}, limit=${queryDto.limit}, filters: ${JSON.stringify({ status: queryDto.status, name: queryDto.name })}`);
-    return this.programsService.findAll(queryDto);
+  async findAll(
+    @Query() queryDto: QueryProgramsDto,
+    @CurrentUser() user: any,
+  ) {
+    this.logger.log(`Fetching programs with pagination: page=${queryDto.page}, limit=${queryDto.limit}, filters: ${JSON.stringify({ status: queryDto.status, name: queryDto.name })} for user: ${user.id}`);
+    return this.programsService.findAll(queryDto, user.id);
   }
 
   /**
@@ -160,9 +164,10 @@ export class ProgramsController {
   async enrollUser(
     @Param('id', ParseIntPipe) programId: number,
     @Body() enrollUserDto: EnrollUserDto,
+    @CurrentUser() user: any,
   ) {
-    this.logger.log(`Enrolling user ${enrollUserDto.userId} to program ${programId}`);
-    return this.programsService.enrollUser(programId, enrollUserDto);
+    this.logger.log(`Enrolling user ${enrollUserDto.userId} to program ${programId} by owner: ${user.id}`);
+    return this.programsService.enrollUser(programId, enrollUserDto, user.id);
   }
 
   /**
@@ -209,9 +214,12 @@ export class ProgramsController {
     status: 404,
     description: 'Program not found',
   })
-  async getUsersByProgram(@Param('id', ParseIntPipe) id: number) {
-    this.logger.log(`Fetching users for program ${id}`);
-    return this.programsService.getUsersByProgram(id);
+  async getUsersByProgram(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: any,
+  ) {
+    this.logger.log(`Fetching users for program ${id} by owner: ${user.id}`);
+    return this.programsService.getUsersByProgram(id, user.id);
   }
 
   /**
@@ -247,9 +255,12 @@ export class ProgramsController {
     status: 404,
     description: 'Program not found',
   })
-  async findOne(@Param('id', ParseIntPipe) id: number) {
-    this.logger.log(`Fetching program with ID: ${id}`);
-    return this.programsService.findOne(id);
+  async findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: any,
+  ) {
+    this.logger.log(`Fetching program with ID: ${id} by user: ${user.id} (role: ${user.role})`);
+    return this.programsService.findOne(id, user.id, user.role);
   }
 
   /**
@@ -285,9 +296,12 @@ export class ProgramsController {
     status: 401,
     description: 'Unauthorized - Invalid or missing JWT token',
   })
-  async create(@Body() createProgramDto: CreateProgramDto) {
-    this.logger.log(`Creating program: ${createProgramDto.name}`);
-    return this.programsService.create(createProgramDto);
+  async create(
+    @Body() createProgramDto: CreateProgramDto,
+    @CurrentUser() user: any,
+  ) {
+    this.logger.log(`Creating program: ${createProgramDto.name} for owner: ${user.id}`);
+    return this.programsService.create(createProgramDto, user.id);
   }
 
   /**
@@ -329,9 +343,10 @@ export class ProgramsController {
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateProgramDto: UpdateProgramDto,
+    @CurrentUser() user: any,
   ) {
-    this.logger.log(`Updating program with ID: ${id}`);
-    return this.programsService.update(id, updateProgramDto);
+    this.logger.log(`Updating program with ID: ${id} by owner: ${user.id}`);
+    return this.programsService.update(id, updateProgramDto, user.id);
   }
 
   /**
@@ -373,9 +388,10 @@ export class ProgramsController {
   async patch(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateProgramDto: UpdateProgramDto,
+    @CurrentUser() user: any,
   ) {
-    this.logger.log(`Patching program with ID: ${id}`);
-    return this.programsService.update(id, updateProgramDto);
+    this.logger.log(`Patching program with ID: ${id} by owner: ${user.id}`);
+    return this.programsService.update(id, updateProgramDto, user.id);
   }
 
   /**
@@ -406,9 +422,12 @@ export class ProgramsController {
     status: 404,
     description: 'Program not found',
   })
-  async remove(@Param('id', ParseIntPipe) id: number) {
-    this.logger.log(`Deleting program with ID: ${id}`);
-    return this.programsService.remove(id);
+  async remove(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: any,
+  ) {
+    this.logger.log(`Deleting program with ID: ${id} by owner: ${user.id}`);
+    return this.programsService.remove(id, user.id);
   }
 }
 

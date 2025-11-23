@@ -598,6 +598,7 @@ export const ProgramScalarFieldEnum = {
   description: 'description',
   startDate: 'startDate',
   status: 'status',
+  ownerId: 'ownerId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

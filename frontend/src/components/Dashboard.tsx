@@ -64,9 +64,14 @@ export function Dashboard() {
         // Handle paginated response
         const programsData = response.data || response.items || response || [];
         setPrograms(Array.isArray(programsData) ? programsData : []);
-      } catch (err) {
-        // Error is already handled by apiClient interceptor (Toast notification)
-        setError('Error al cargar los programas');
+      } catch (err: any) {
+        // Check if it's a 403 Forbidden error
+        if (err?.response?.status === 403) {
+          setError('No tienes permisos para ver programas. Por favor, contacta al administrador.');
+        } else {
+          // Error is already handled by apiClient interceptor (Toast notification)
+          setError('Error al cargar los programas');
+        }
         console.error('Error fetching programs:', err);
       } finally {
         setIsLoading(false);
