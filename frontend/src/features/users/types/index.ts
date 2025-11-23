@@ -6,3 +6,10 @@ export interface CreateUserData {
   password: string;
   role: 'ADMIN' | 'STUDENT';
 }
+
+export interface UpdateUserData {
+  email?: string;
+  fullName?: string;
+  password?: string;
+  role?: 'ADMIN' | 'STUDENT';
+}

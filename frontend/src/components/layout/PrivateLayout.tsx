@@ -7,6 +7,7 @@ import {
   Dashboard as DashboardIcon,
   Logout as LogoutIcon,
   Menu as MenuIcon,
+  People as PeopleIcon,
   School as SchoolIcon,
 } from "@mui/icons-material";
 import {
@@ -83,6 +84,11 @@ export function PrivateLayout({ children }: PrivateLayoutProps) {
             text: "Mis Programas",
             icon: <SchoolIcon />,
             path: "/dashboard/programs",
+          },
+          {
+            text: "Usuarios",
+            icon: <PeopleIcon />,
+            path: "/dashboard/users",
           },
         ]
       : []),

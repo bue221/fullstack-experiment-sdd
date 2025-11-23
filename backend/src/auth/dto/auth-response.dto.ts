@@ -1,9 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-/**
- * Data Transfer Object for authentication response.
- * Contains the JWT access token after successful login.
- */
 export class AuthResponseDto {
   @ApiProperty({
     description: 'JWT access token for authenticated requests',

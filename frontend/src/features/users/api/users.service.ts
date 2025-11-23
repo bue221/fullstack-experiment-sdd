@@ -22,3 +22,16 @@ export async function createUser(data: CreateUserData): Promise<User> {
 export async function searchUsers(query: string, limit: number = 10): Promise<User[]> {
   return await usersApi.searchUsers(query, limit);
 }
+
+export async function updateUser(id: number, data: {
+  email?: string;
+  fullName?: string;
+  password?: string;
+  role?: 'ADMIN' | 'STUDENT';
+}): Promise<User> {
+  return await usersApi.update(id, data);
+}
+
+export async function deleteUser(id: number): Promise<{ message: string }> {
+  return await usersApi.delete(id);
+}

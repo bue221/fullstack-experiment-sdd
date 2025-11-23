@@ -56,7 +56,7 @@ async function main() {
 
     // Create 20 Student Users
     console.log('🎓 Creating 20 student users...');
-    const students = [];
+    const students: Awaited<ReturnType<typeof prisma.user.create>>[] = [];
     const firstNames = [
       'María', 'Juan', 'Ana', 'Carlos', 'Laura', 'Pedro', 'Sofía', 'Diego',
       'Isabella', 'Andrés', 'Valentina', 'Miguel', 'Camila', 'Daniel', 'Lucía',
@@ -83,7 +83,7 @@ async function main() {
 
     // Create 3 Programs (owned by first admin)
     console.log('\n📚 Creating 3 programs...');
-    
+
     const program1 = await prisma.program.create({
       data: {
         name: 'Full Stack Development Bootcamp',
@@ -119,7 +119,7 @@ async function main() {
 
     // Create enrollments
     console.log('\n📝 Creating enrollments...');
-    
+
     // 12 enrollments in first program
     console.log(`   Enrolling 12 students in "${program1.name}"...`);
     for (let i = 0; i < 12; i++) {

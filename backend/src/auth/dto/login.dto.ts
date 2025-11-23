@@ -1,10 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEmail, IsNotEmpty, IsString, MinLength } from 'class-validator';
 
-/**
- * Data Transfer Object for user login.
- * Validates email and password input before authentication.
- */
 export class LoginDto {
   @ApiProperty({
     description: 'User email address',

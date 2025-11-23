@@ -41,4 +41,19 @@ export const createUsersApi = (apiInstance: AxiosInstance) => ({
     const data = response.data;
     return Array.isArray(data) ? data : (data.items || []);
   },
+
+  update: async (id: number, data: {
+    email?: string;
+    fullName?: string;
+    password?: string;
+    role?: 'ADMIN' | 'STUDENT';
+  }) => {
+    const response = await apiInstance.patch(`/users/${id}`, data);
+    return response.data;
+  },
+
+  delete: async (id: number) => {
+    const response = await apiInstance.delete(`/users/${id}`);
+    return response.data;
+  },
 });
