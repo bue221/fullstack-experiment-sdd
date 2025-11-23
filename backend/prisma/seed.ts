@@ -1,9 +1,7 @@
 import * as bcrypt from 'bcrypt';
 import { ProgramStatus, UserRole } from './generated/client';
 
-import { PrismaClient } from './generated/client';
-
-const prisma = new PrismaClient({} as any)
+import { prisma } from './prisma';
 
 async function main() {
   console.log('Starting seed...');
