@@ -73,7 +73,18 @@ $ npm run prisma:generate
 $ npm run prisma:migrate
 ```
 
-3. (Optional) Open Prisma Studio to manage your database visually:
+3. Seed the database with initial test data:
+
+```bash
+$ npm run prisma:seed
+```
+
+This will create:
+- 1 Admin user: `admin@example.com` / `password123`
+- 1 Student user: `student@example.com` / `password123`
+- 2 Test programs (one ACTIVE, one INACTIVE)
+
+4. (Optional) Open Prisma Studio to manage your database visually:
 
 ```bash
 $ npm run prisma:studio
@@ -85,6 +96,7 @@ $ npm run prisma:studio
 - `npm run prisma:migrate` - Create and apply migrations (development)
 - `npm run prisma:migrate:deploy` - Apply migrations (production)
 - `npm run prisma:studio` - Open Prisma Studio GUI
+- `npm run prisma:seed` - Seed the database with initial test data (1 Admin, 1 Student, 2 Programs)
 
 ## Compile and run the project
 
